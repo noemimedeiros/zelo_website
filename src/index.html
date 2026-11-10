@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Zelo: cuide da sua cidade junto com quem mora nela</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Registre buraco, poste apagado ou lixo acumulado com foto e local, junte o apoio dos vizinhos e acompanhe até resolver. Gratuito, para Android." />
+    <meta name="theme-color" content="#2C3035" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F8F9FB" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="Zelo: cuide da sua cidade junto com quem mora nela" />
+    <meta property="og:description" content="Registre problemas da sua rua, junte apoios e acompanhe até resolver. Gratuito." />
+    <meta property="og:locale" content="pt_BR" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Aplica o tema escolhido antes de pintar, para não piscar.
+      try {
+        var t = localStorage.getItem('zelo-tema');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+    <noscript><p style="padding:16px">O site do Zelo precisa de JavaScript ligado.</p></noscript>
+  </body>
+</html>

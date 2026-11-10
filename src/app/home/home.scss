@@ -1,0 +1,617 @@
+// Mobile primeiro: tudo começa em uma coluna e abre a partir de 768px.
+:host {
+  display: block;
+}
+section[id] {
+  scroll-margin-top: 80px;
+}
+.muted {
+  color: var(--text-2);
+}
+.ok {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--bg-3);
+  --icon: 16px;
+}
+
+// 1. Abertura
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding: 104px 0 72px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.hero-in {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+  @media (min-width: 900px) {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+.hero-text {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+.pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  span {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+}
+.hero-title {
+  font-size: clamp(2.25rem, 9.5vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  .line {
+    display: block;
+  }
+  .line + .line {
+    color: var(--text-2);
+  }
+}
+.hero-lead {
+  max-width: 34em;
+}
+.hero-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+  .btn {
+    flex: 1 1 200px;
+  }
+  @media (min-width: 560px) {
+    .btn {
+      flex: 0 0 auto;
+    }
+  }
+}
+.hero-visual {
+  position: relative;
+  justify-self: center;
+  --phone-w: min(250px, 66vw);
+  @media (min-width: 900px) {
+    --phone-w: 290px;
+  }
+}
+.float {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  white-space: nowrap;
+  background: var(--panel);
+  --icon: 18px;
+}
+.f1 {
+  top: 22%;
+  left: -14%;
+}
+.f2 {
+  top: 50%;
+  right: -18%;
+}
+.f3 {
+  bottom: 12%;
+  left: -10%;
+}
+@media (max-width: 420px) {
+  .f1 { left: -6%; }
+  .f2 { right: -8%; }
+  .f3 { left: -4%; }
+}
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  margin-left: -22px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text-2);
+  @media (max-height: 700px) {
+    display: none;
+  }
+}
+
+// 2. A dor de sempre
+.pain {
+  .section-title {
+    margin: 10px 0 32px;
+    max-width: 18em;
+  }
+}
+.pain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  @media (min-width: 768px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+}
+.pain-card {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+.quote {
+  position: relative;
+  display: inline;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--text-2);
+}
+.strike {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 55%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-2);
+  transform-origin: left center;
+}
+.after {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.15rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+// 3. Como funciona
+.how {
+  position: relative;
+  padding-block: 72px;
+}
+.how-pin {
+  display: flex;
+  align-items: center;
+}
+.how-in {
+  display: grid;
+  gap: 28px;
+}
+.how-head .section-title {
+  margin-top: 8px;
+}
+.how-stage {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+  --phone-w: min(240px, 62vw);
+}
+.how-phone {
+  // sem animação, a primeira tela fica visível
+  ::ng-deep .screen-report {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+}
+.step {
+  padding: 20px;
+  h3 {
+    font-size: 1.3rem;
+    margin: 10px 0 6px;
+  }
+  p {
+    color: var(--text-2);
+  }
+}
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  font-weight: 750;
+}
+.dots {
+  display: none;
+}
+
+// Com animação: o trecho fica fixo e os passos trocam no mesmo lugar.
+.how.motion {
+  padding-block: 0;
+  .how-pin {
+    min-height: 100svh;
+    padding: 84px 0 24px;
+  }
+  .how-in {
+    gap: 16px;
+  }
+  .how-head .section-title {
+    font-size: clamp(1.5rem, 5.5vw, 3rem);
+  }
+  .how-stage {
+    gap: 12px;
+    --phone-w: min(220px, 52vw, 20svh);
+  }
+  // folga acima e abaixo do celular, para ele não colar no título nem no texto do passo
+  .how-phone {
+    margin-block: 14px;
+  }
+  @media (max-height: 720px) and (max-width: 899px) {
+    .how-pin {
+      padding-top: 76px;
+    }
+    .how-head .eyebrow {
+      display: none;
+    }
+    .how-head .section-title {
+      font-size: 1.4rem;
+    }
+    .how-stage {
+      --phone-w: 17svh;
+    }
+    .step p {
+      font-size: 0.92rem;
+    }
+  }
+  .steps {
+    gap: 0;
+  }
+  .step {
+    grid-area: 1 / 1;
+    padding: 16px 18px;
+    h3 {
+      font-size: 1.15rem;
+      margin-top: 6px;
+    }
+    p {
+      font-size: 0.98rem;
+    }
+  }
+  .dots {
+    display: flex;
+    gap: 8px;
+  }
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 1.5px solid var(--text-2);
+    transition:
+      width 0.3s ease,
+      background-color 0.3s ease;
+    &.active {
+      width: 22px;
+      border-color: transparent;
+      background: var(--brand); // marca do item selecionado
+    }
+  }
+  @media (min-width: 900px) {
+    .how-in {
+      gap: 28px;
+    }
+    .how-stage {
+      --phone-w: min(280px, 27svh);
+      --phone-gap: 32px;
+      display: block;
+      height: calc(var(--phone-w) * 19 / 9 + var(--phone-gap) * 2);
+      .how-phone {
+        position: absolute;
+        top: var(--phone-gap);
+        left: 62%;
+        margin: 0;
+      }
+      .steps {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 44%;
+        max-width: none;
+        translate: 0 -50%;
+      }
+      .step {
+        padding: 28px;
+        h3 {
+          font-size: 1.6rem;
+        }
+        p {
+          font-size: 1.1rem;
+        }
+      }
+      .dots {
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        translate: -50% 0;
+      }
+    }
+  }
+}
+@media (min-width: 900px) {
+  .how:not(.motion) .how-stage {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 48px;
+  }
+}
+
+// 4. Simples por fora
+.simple .section-title {
+  margin: 10px 0 32px;
+  max-width: 16em;
+}
+.perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.perk {
+  padding: 20px;
+  h3 {
+    font-size: 1.15rem;
+    margin: 14px 0 6px;
+  }
+  p {
+    color: var(--text-2);
+  }
+}
+.perk-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  --icon: 22px;
+}
+.scenes-clip {
+  margin-top: 56px;
+  margin-inline: calc(var(--gutter) * -1);
+  @media (min-width: 900px) {
+    margin-inline: 0;
+  }
+}
+.scenes {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  // folga em cima e embaixo: as ilustrações passam um pouco da própria caixa
+  padding-block: 14px 8px;
+  padding-inline: var(--gutter);
+  @media (min-width: 900px) {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    overflow: visible;
+    padding-inline: 0;
+  }
+}
+.scene-card {
+  flex: 0 0 min(78vw, 300px);
+  scroll-snap-align: center;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  figcaption {
+    font-weight: 600;
+    color: var(--text-2);
+    text-align: center;
+  }
+}
+// com animação, a faixa anda sozinha ao rolar (sem rolagem lateral manual)
+:host(.motion-on) .scenes {
+  @media (max-width: 899px) {
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+:host(.motion-on) .scenes-clip {
+  @media (max-width: 899px) {
+    overflow: hidden;
+  }
+}
+
+// 5. Gratuito
+.free {
+  padding-block: 64px;
+  border-block: 1px solid var(--glass-border);
+  background: linear-gradient(135deg, var(--glass-shine), transparent 50%), var(--glass);
+  overflow: hidden;
+}
+.free-in {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  @media (min-width: 768px) {
+    grid-template-columns: auto 1fr;
+    gap: 48px;
+  }
+  .lead {
+    margin-top: 10px;
+    max-width: 30em;
+  }
+}
+.free-big {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 850;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  .cur {
+    font-size: clamp(1.6rem, 6vw, 2.6rem);
+    margin-top: 0.4em;
+    color: var(--text-2);
+  }
+  .zero {
+    display: inline-block;
+    font-size: clamp(6rem, 30vw, 11rem);
+  }
+}
+
+// 6. Detalhes
+.narrow {
+  max-width: 760px;
+}
+.details {
+  .section-title {
+    margin: 10px 0 8px;
+  }
+}
+.faq {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+details {
+  overflow: hidden;
+  &::details-content {
+    block-size: 0;
+    transition:
+      block-size 0.3s ease,
+      content-visibility 0.3s allow-discrete;
+  }
+  &[open]::details-content {
+    block-size: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::details-content {
+      transition: none;
+    }
+  }
+}
+:host {
+  interpolate-size: allow-keywords;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 14px 18px;
+  font-weight: 650;
+  font-size: 1.05rem;
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+  app-icon {
+    transition: transform 0.25s ease;
+  }
+  details[open] & app-icon {
+    transform: rotate(180deg);
+  }
+}
+.answer {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 18px;
+  color: var(--text-2);
+}
+.more {
+  margin-top: 18px;
+  color: var(--text-2);
+  a {
+    color: var(--text);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+}
+.emergency {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  border: 1px solid var(--info);
+  color: var(--text);
+  --icon: 24px;
+  app-icon {
+    color: var(--info);
+  }
+  a {
+    font-weight: 700;
+  }
+}
+
+// 7. Participar
+.join-in {
+  display: grid;
+  gap: 32px;
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 56px;
+    align-items: start;
+  }
+}
+.join-text {
+  display: grid;
+  gap: 14px;
+  @media (min-width: 900px) {
+    position: sticky;
+    top: 100px;
+  }
+}
+.join-ways {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    color: var(--text-2);
+  }
+  strong {
+    color: var(--text);
+  }
+  app-icon {
+    margin-top: 2px;
+    color: var(--text);
+  }
+}

@@ -1,0 +1,170 @@
+<!-- 1. Abertura -->
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="pill"><span>Gratuito</span><span>Android</span><span>Em beta</span></p>
+      <h1 class="hero-title">
+        <span class="line">Aquele buraco na sua rua</span>
+        <span class="line">não precisa virar paisagem.</span>
+      </h1>
+      <p class="lead hero-lead">
+        Com o Zelo, você registra o problema em segundos, junta o apoio de quem mora perto e acompanha
+        até resolver. Sem fila, sem protocolo perdido.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-brand" href="#participar" (click)="go($event, 'participar')">Quero testar o Zelo</a>
+        <a class="btn btn-ghost" href="#como-funciona" (click)="go($event, 'como-funciona')">Ver como funciona</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-phone"><app-phone only="feed" /></div>
+      <div class="float f1 glass"><app-icon name="up" [weight]="2.4" /> <span>+1 apoio</span></div>
+      <div class="float f2 glass"><span class="ok"><app-icon name="chat" /></span> <span>Órgão respondeu</span></div>
+      <div class="float f3 glass"><span class="ok"><app-icon name="verified" /></span> <span>Resolvido</span></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#dor" (click)="go($event, 'dor')" aria-label="Rolar para a próxima seção">
+    <app-icon name="chevron" />
+  </a>
+</section>
+
+<!-- 2. A dor de sempre, virando solução ao rolar -->
+<section class="section pain" id="dor">
+  <div class="wrap">
+    <p class="eyebrow">Você conhece essa história</p>
+    <h2 class="section-title">Reclamar sozinho cansa. <span class="muted">E quase nunca dá em nada.</span></h2>
+    <ul class="pain-list">
+      @for (p of pains; track p.before) {
+        <li class="pain-card glass">
+          <div class="face before">
+            <span class="quote">“{{ p.before }}”<span class="strike" aria-hidden="true"></span></span>
+          </div>
+          <div class="face after">
+            <span class="ok"><app-icon name="check" [weight]="2.4" /></span>
+            <span>{{ p.after }}</span>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- 3. Como funciona: o celular fica e as telas mudam -->
+<section class="how" id="como-funciona" aria-labelledby="how-title">
+  <div class="how-pin">
+    <div class="wrap how-in">
+      <div class="how-head">
+        <p class="eyebrow">Como funciona</p>
+        <h2 class="section-title" id="how-title">Três passos. Nenhum formulário chato.</h2>
+      </div>
+
+      <div class="how-stage">
+        <div class="how-phone"><app-phone /></div>
+
+        <ol class="steps">
+          @for (s of steps; track s.title; let i = $index) {
+            <li class="step glass" [attr.data-step]="i">
+              <span class="step-num">{{ i + 1 }}</span>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+            </li>
+          }
+        </ol>
+
+        <div class="dots" aria-hidden="true">
+          @for (s of steps; track s.title) { <span class="step-dot"></span> }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Simples por fora -->
+<section class="section simple">
+  <div class="wrap">
+    <p class="eyebrow">Feito para qualquer pessoa</p>
+    <h2 class="section-title">Se você sabe tirar uma foto, sabe usar o Zelo.</h2>
+    <ul class="perks">
+      @for (k of perks; track k.title) {
+        <li class="perk glass">
+          <span class="perk-icon"><app-icon [name]="k.icon" /></span>
+          <h3>{{ k.title }}</h3>
+          <p>{{ k.text }}</p>
+        </li>
+      }
+    </ul>
+
+    <div class="scenes-clip">
+      <div class="scenes">
+        @for (sc of scenes; track sc.name) {
+          <figure class="scene-card">
+            <app-scene [name]="sc.name" />
+            <figcaption>{{ sc.caption }}</figcaption>
+          </figure>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Gratuito -->
+<section class="free" aria-labelledby="free-title">
+  <div class="wrap free-in">
+    <p class="free-big" aria-hidden="true"><span class="cur">R$</span><span class="zero">0</span></p>
+    <div>
+      <h2 class="section-title" id="free-title">O Zelo é gratuito.</h2>
+      <p class="lead">Baixar, registrar, apoiar e acompanhar: tudo sem pagar nada. Cuidar da cidade não deveria ter preço.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Detalhes para quem quer saber mais -->
+<section class="section details" id="detalhes">
+  <div class="wrap narrow">
+    <p class="eyebrow">Para quem gosta de detalhes</p>
+    <h2 class="section-title">Quer saber como funciona por dentro?</h2>
+    <p class="lead">Abra só o que interessar.</p>
+
+    <div class="faq">
+      @for (q of faq; track q.q) {
+        <details class="glass">
+          <summary><span>{{ q.q }}</span><app-icon name="chevron" /></summary>
+          <div class="answer">
+            @for (a of q.a; track a) { <p>{{ a }}</p> }
+          </div>
+        </details>
+      }
+    </div>
+    <p class="more">
+      Tudo isso, por extenso, na <a routerLink="/privacidade">política de privacidade e termos de uso</a>.
+    </p>
+
+    <aside class="emergency" aria-label="Aviso">
+      <app-icon name="info" />
+      <p>
+        <strong>O Zelo não é canal de emergência.</strong> Em caso de risco à vida, ligue
+        <a href="tel:190">190</a> (Polícia), <a href="tel:192">192</a> (SAMU) ou <a href="tel:193">193</a> (Bombeiros).
+      </p>
+    </aside>
+  </div>
+</section>
+
+<!-- 7. Participar -->
+<section class="section join-sec" id="participar">
+  <div class="wrap join-in">
+    <div class="join-text">
+      <p class="eyebrow">Participe</p>
+      <h2 class="section-title">Ajude a construir o Zelo.</h2>
+      <p class="lead">
+        O app está em beta, e quem mora na cidade sabe melhor do que ninguém o que falta nela. Queremos ouvir você.
+      </p>
+      <ul class="join-ways">
+        <li><app-icon name="phone" /> <span><strong>Teste o beta</strong> no seu Android e conte o que travou.</span></li>
+        <li><app-icon name="chat" /> <span><strong>Converse com a gente</strong> numa entrevista curta, por vídeo ou mensagem.</span></li>
+        <li><app-icon name="city" /> <span><strong>Trabalha num órgão público?</strong> Fale com a gente sobre responder pelo app.</span></li>
+      </ul>
+    </div>
+    <app-join-form />
+  </div>
+</section>

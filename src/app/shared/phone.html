@@ -1,0 +1,124 @@
+<div class="device">
+  <div class="screen-area">
+    <div class="statusbar"><span>9:41</span><span class="notch"></span><span class="sb-icons"><i></i><i></i><i></i></span></div>
+
+    <!-- Lista "Perto de você" (tela inicial do app) -->
+    @if (!only() || only() === 'feed') {
+      <section class="screen screen-feed" [class.on]="only() === 'feed'">
+        <header class="home-bar">
+          <div>
+            <svg class="word" viewBox="0 -29 178 78" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M4.5 0H36.5L4.5 40H36.5" /><path d="M55.5 20H95.5A20 20 0 1 0 89.6 34.1" />
+                <path d="M114.5 -24V40" /><circle cx="153.5" cy="20" r="20" />
+              </g>
+            </svg>
+            <small>Perto de você · Sua cidade</small>
+          </div>
+          <span class="bar-icons"><app-icon name="search" /><span class="bell"><app-icon name="bell" /><b>3</b></span></span>
+        </header>
+        <div class="chips">
+          <span class="chip sel">Perto</span><span class="chip">Mais apoiados</span><span class="chip">Resolvidos</span>
+        </div>
+
+        @for (p of feed; track p.title) {
+          <article class="pcard">
+            <span class="vote-box"><app-icon name="up" [weight]="2.2" /><b>{{ p.votes }}</b></span>
+            <div class="pc-main">
+              <p class="pc-meta"><app-icon [name]="p.icon" /> {{ p.meta }}</p>
+              <p class="pc-title">{{ p.title }}</p>
+            </div>
+            <span class="thumb"><img [src]="p.photo" alt="" loading="lazy" />@if (p.extra) {<i>{{ p.extra }}</i>}</span>
+            <div class="pc-foot">
+              <span><app-icon name="clock" /> {{ p.days }} dias sem solução</span>
+              <span class="pc-actions"><app-icon name="comment" /> {{ p.comments }} <app-icon name="share" /></span>
+            </div>
+          </article>
+        }
+
+        <nav class="tabs">
+          <span class="tab sel"><span class="ti"><app-icon name="list" /></span><span class="tl">Problemas</span></span>
+          <span class="tab"><span class="ti"><app-icon name="bank" /></span><span class="tl">Órgãos</span></span>
+          <span class="tab"><span class="ti"><span class="fab"><app-icon name="plus" [weight]="2.4" /></span></span><span class="tl">Registrar</span></span>
+          <span class="tab"><span class="ti"><app-icon name="person" /></span><span class="tl">Conta</span></span>
+        </nav>
+      </section>
+    }
+
+    <!-- Registrar problema -->
+    @if (!only() || only() === 'report') {
+      <section class="screen screen-report" [class.on]="only() === 'report'">
+        <header class="top"><app-icon name="close" /><strong>Registrar problema</strong></header>
+        <div class="pick">
+          <span class="cover"><img src="fotos/buraco.webp" alt="" /><i>Capa</i><b><app-icon name="close" [weight]="2.4" /></b></span>
+        </div>
+        <span class="outline-btn"><app-icon name="imageAdd" /> Adicionar</span>
+        <p class="tiny">Até 5 imagens · JPG, PNG ou WEBP de até 5 MB</p>
+        <p class="tiny label">O que é?</p>
+        <div class="chips wrap-chips">
+          <span class="chip cat-pothole">Buraco na via</span><span class="chip">Iluminação</span><span class="chip">Lixo e limpeza</span>
+          <span class="chip">Calçada</span><span class="chip">Escola</span><span class="chip">Saúde</span>
+        </div>
+        <div class="loc"><app-icon name="pin" /><span>Localização capturada</span><app-icon name="info" /></div>
+        <div class="input addr"><span class="ph">Endereço ou ponto de referência</span><span class="val">Av. Central, 300</span></div>
+        <div class="input desc"><span class="ph">Descreva o problema. Não cite nomes de pessoas ou partidos.</span><span class="val">Buraco fundo na faixa da direita, perto da escola.</span></div>
+        <div class="send-wrap">
+          <span class="send">Enviar para revisão</span>
+          <p class="tiny center">Todo registro é revisado antes de aparecer.</p>
+        </div>
+      </section>
+    }
+
+    <!-- Problema: apoiar -->
+    @if (!only() || only() === 'support') {
+      <section class="screen screen-support" [class.on]="only() === 'support'">
+        <header class="top"><app-icon name="back" /><strong>Problema</strong></header>
+        <span class="hero-photo"><img src="fotos/postes.webp" alt="" /></span>
+        <div class="d-meta">
+          <span class="tiny">Iluminação · Praça Central</span>
+          <span class="badge info"><app-icon name="team" /> Em andamento</span>
+        </div>
+        <p class="d-text">Três postes apagados na praça. A rua fica escura à noite.</p>
+        <div class="d-row">
+          <span class="d-wait"><app-icon name="clock" /> 19 dias sem solução</span>
+          <span class="support-btn"><app-icon name="up" [weight]="2.4" /> Apoiar · <b class="count">54</b></span>
+          <span class="burst">+1</span>
+        </div>
+        <div class="agency"><div><b>Companhia de Energia</b><small>Provável responsável · confirme com o canal oficial</small></div><app-icon name="chevron" /></div>
+        <p class="d-sub">Atualizações <app-icon name="info" /></p>
+        <p class="tiny">Ainda sem atualizações.</p>
+        <div class="composer"><app-icon name="imageAdd" /><span>Adicionar atualização</span><b><app-icon name="arrow" [weight]="2.2" /></b></div>
+      </section>
+    }
+
+    <!-- Problema: acompanhar até resolver -->
+    @if (!only() || only() === 'follow') {
+      <section class="screen screen-follow" [class.on]="only() === 'follow'">
+        <header class="top"><app-icon name="back" /><strong>Problema</strong></header>
+        <span class="hero-photo"><img src="fotos/lixo.webp" alt="" /></span>
+        <div class="d-meta">
+          <span class="tiny">Lixo e limpeza · Rua da Quadra, 12</span>
+          <span class="badge-swap">
+            <span class="badge info state-open"><app-icon name="team" /> Em andamento</span>
+            <span class="badge solved state-done"><app-icon name="verified" /> Resolvido</span>
+          </span>
+        </div>
+        <p class="d-text">Lixo acumulado no terreno ao lado da quadra.</p>
+        <div class="d-row">
+          <span class="wait-swap">
+            <span class="d-wait state-open"><app-icon name="clock" /> 18 dias sem solução</span>
+            <span class="d-wait ok state-done"><app-icon name="verified" /> Resolvido em 18 dias</span>
+          </span>
+          <span class="support-btn"><app-icon name="up" [weight]="2.4" /> Apoiar · <b>42</b></span>
+        </div>
+        <div class="agency"><div><b>Prefeitura Municipal</b><small>Provável responsável · confirme com o canal oficial</small></div><app-icon name="chevron" /></div>
+        <p class="d-sub">Atualizações <app-icon name="info" /></p>
+        <ol class="updates">
+          <li class="u1"><b><app-icon name="verified" /> Dia 6 · Resposta do órgão</b><span>Equipe de limpeza acionada.</span></li>
+          <li class="u2"><b><app-icon name="verified" /> Dia 18 · Solução confirmada</b><span>Os moradores confirmaram que foi resolvido.</span></li>
+        </ol>
+        <div class="composer"><app-icon name="imageAdd" /><span>Adicionar atualização</span><b><app-icon name="arrow" [weight]="2.2" /></b></div>
+      </section>
+    }
+  </div>
+</div>

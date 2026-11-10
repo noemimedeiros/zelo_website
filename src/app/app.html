@@ -1,0 +1,42 @@
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="site-header">
+  <div class="wrap header-in">
+    <a routerLink="/" class="brand" aria-label="Zelo, página inicial"><app-logo /></a>
+    <nav class="nav" aria-label="Seções">
+      <a routerLink="/" fragment="como-funciona">Como funciona</a>
+      <a routerLink="/" fragment="detalhes">Dúvidas</a>
+      <a routerLink="/" fragment="participar">Participar</a>
+    </nav>
+    <button
+      type="button"
+      class="theme-btn"
+      (click)="theme.toggle()"
+      [attr.aria-label]="theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+    >
+      <app-icon [name]="theme.current() === 'dark' ? 'sun' : 'moon'" />
+    </button>
+  </div>
+</header>
+
+<main id="conteudo">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <app-logo />
+      <p>Um jeito simples de cuidar da sua cidade junto com quem mora nela.</p>
+    </div>
+    <nav class="foot-links" aria-label="Rodapé">
+      <a routerLink="/" fragment="participar">Participar do Zelo</a>
+      <a routerLink="/privacidade">Política de privacidade e termos</a>
+    </nav>
+    <p class="foot-emergency">
+      O Zelo não é canal de emergência. Em caso de risco à vida, ligue
+      <a href="tel:190">190</a> (Polícia), <a href="tel:192">192</a> (SAMU) ou <a href="tel:193">193</a> (Bombeiros).
+    </p>
+    <p class="foot-copy">© {{ year }} Zelo · Gratuito · Android, em beta</p>
+  </div>
+</footer>

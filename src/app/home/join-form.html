@@ -1,0 +1,73 @@
+@if (state() === 'sent') {
+  <div class="done glass" role="status">
+    <p class="done-title">Recebemos. Obrigado!</p>
+    <p>Vamos responder pelo e-mail que você informou. Pode levar alguns dias: o Zelo é feito por pouca gente.</p>
+  </div>
+} @else {
+  <form class="join glass" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="jf-name">Seu nome</label>
+      <input id="jf-name" formControlName="name" autocomplete="name" [attr.aria-invalid]="invalid('name')"
+        aria-describedby="jf-name-err" />
+      @if (invalid('name')) { <p class="err" id="jf-name-err">Diga como podemos chamar você.</p> }
+    </div>
+
+    <div class="field">
+      <label for="jf-email">E-mail</label>
+      <input id="jf-email" type="email" formControlName="email" autocomplete="email" inputmode="email"
+        [attr.aria-invalid]="invalid('email')" aria-describedby="jf-email-err" />
+      @if (invalid('email')) { <p class="err" id="jf-email-err">Confira o e-mail: é por ele que respondemos.</p> }
+    </div>
+
+    <div class="field">
+      <label for="jf-city">Cidade</label>
+      <input id="jf-city" formControlName="city" autocomplete="address-level2" [attr.aria-invalid]="invalid('city')"
+        aria-describedby="jf-city-err" />
+      @if (invalid('city')) { <p class="err" id="jf-city-err">Em que cidade você mora ou trabalha?</p> }
+    </div>
+
+    <fieldset class="field" [attr.aria-invalid]="invalid('ways')" aria-describedby="jf-ways-err">
+      <legend>Como você quer participar?</legend>
+      <div class="ways">
+        @for (w of ways; track w.value; let first = $first) {
+          <label class="way">
+            <input type="checkbox" [id]="first ? 'jf-ways' : null" [checked]="form.controls.ways.value.includes(w.value)"
+              (change)="toggleWay(w.value, $any($event.target).checked)" />
+            <span>{{ w.label }}</span>
+          </label>
+        }
+      </div>
+      @if (invalid('ways')) { <p class="err" id="jf-ways-err">Escolha pelo menos uma opção.</p> }
+    </fieldset>
+
+    <div class="field">
+      <label for="jf-msg">Quer contar algo? <span class="opt">(opcional)</span></label>
+      <textarea id="jf-msg" rows="4" formControlName="message"
+        placeholder="Por exemplo: o problema que mais incomoda na sua rua."></textarea>
+    </div>
+
+    <div class="trap" aria-hidden="true">
+      <label for="jf-bot">Não preencha</label>
+      <input id="jf-bot" formControlName="botcheck" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <label class="consent">
+      <input id="jf-consent" type="checkbox" formControlName="consent" [attr.aria-invalid]="invalid('consent')" aria-describedby="jf-consent-err" />
+      <span>Aceito receber contato por e-mail sobre o Zelo. Usamos seus dados só para isso.</span>
+    </label>
+    @if (invalid('consent')) { <p class="err" id="jf-consent-err">Precisamos do seu aceite para responder.</p> }
+
+    <button class="btn btn-primary send" type="submit" [disabled]="state() === 'sending'">
+      {{ state() === 'sending' ? 'Enviando…' : 'Quero participar' }}
+    </button>
+
+    <div aria-live="polite">
+      @if (state() === 'error') {
+        <p class="notice error">Não conseguimos enviar agora. Confira a conexão e tente de novo.</p>
+      }
+      @if (state() === 'off') {
+        <p class="notice info">O formulário ainda não está recebendo mensagens. Volte em breve.</p>
+      }
+    </div>
+  </form>
+}

@@ -1,0 +1,127 @@
+.join,
+.done {
+  display: grid;
+  gap: 18px;
+  padding: 22px 18px;
+  @media (min-width: 768px) {
+    padding: 32px;
+  }
+}
+.done-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+label,
+legend {
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0;
+}
+.opt {
+  font-weight: 400;
+  color: var(--text-2);
+}
+input:not([type='checkbox']),
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1rem; // 16px: evita o zoom automático no celular
+  &::placeholder {
+    color: var(--text-2);
+  }
+  &[aria-invalid='true'] {
+    border-color: var(--error);
+    border-width: 2px;
+  }
+}
+textarea {
+  resize: vertical;
+}
+.ways {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  @media (min-width: 560px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.way {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  font-weight: 500;
+  cursor: pointer;
+  &:has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+}
+input[type='checkbox'] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--btn);
+}
+.consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-weight: 400;
+  color: var(--text-2);
+  input {
+    margin-top: 3px;
+  }
+}
+.err {
+  color: var(--error);
+  font-size: 0.9rem;
+  font-weight: 550;
+}
+.trap {
+  position: absolute;
+  left: -9999px;
+  height: 0;
+  overflow: hidden;
+}
+.send {
+  width: 100%;
+  @media (min-width: 768px) {
+    width: auto;
+    justify-self: start;
+  }
+  &:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+}
+.notice {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  font-weight: 550;
+  &.error {
+    color: var(--error);
+  }
+  &.info {
+    color: var(--info);
+  }
+}
