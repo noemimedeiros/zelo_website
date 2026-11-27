@@ -1,17 +1,41 @@
+@use 'sass:list';
+@use 'sass:string';
 @use '@fontsource-variable/inter';
+@use 'styles/glass';
 
 /* Tokens do Zelo: mesma fonte do app (zelo_app/lib/app/theme/app_tokens.dart).
    Escuro (Noturno) é o padrão; o claro vale pela preferência do sistema ou pela troca. */
 :root {
   color-scheme: dark;
-  --bg-1: #2c3035;
-  --bg-2: #24272b;
-  --bg-3: #15171a;
-  --glow: rgb(255 255 255 / 0.07);
-  --glass: rgb(255 255 255 / 0.06);
+  // Quase preto, levemente frio: o fundo some e a luz (feixe, vidro, celular) aparece.
+  --bg-1: #0f1114;
+  --bg-2: #0a0b0d;
+  --bg-3: #060708;
+  --glow: 176 196 230 / 0.13; // halo frio no alto, de onde desce o feixe
+  --aura-1: 255 168 32 / 0.045; // âmbar bem discreto, no alto à esquerda
+  --aura-2: 66 88 122 / 0.22; // ardósia-azulada, embaixo à direita
+  --grid: 176 196 230 / 0.045;
+  // Cards: vidro quase transparente (película 0,10), reflexo no alto e brilho no canto de baixo.
+  --glass: rgb(52 56 62 / 0.1);
   --glass-shine: rgb(255 255 255 / 0.1);
+  --glass-glow: rgb(255 255 255 / 0.08);
   --glass-border: rgb(255 255 255 / 0.2);
   --glass-shadow: none;
+  // Botões de vidro com chanfro (glass_button.dart)
+  --btn-fill: rgb(238 241 245 / 0.93);
+  // pílula do item escolhido nos seletores (Com foto / Sem foto)
+  --seg-fill: var(--btn-fill);
+  --seg-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  --seg-track: color-mix(in srgb, var(--text) 6%, transparent);
+  --seg-track-shadow: inset 0 0 0 1px var(--glass-border);
+  // ladrilho de vidro pequeno (a "Capa" do exemplo de fotos)
+  --tile-fill: linear-gradient(145deg, rgb(var(--beam) / 0.45), rgb(var(--beam) / 0.12));
+  --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  --tile-ink: var(--text);
+  --btn-text: #14181d;
+  --bevel-line: rgb(0 0 0 / 0.65);
+  --bevel-soft: rgb(0 0 0 / 0.4);
+  --bevel-light: 0.75;
   --panel: #34383e;
   --text: #f5f6f7;
   --text-2: #d9dce0;
@@ -25,13 +49,85 @@
   --error: #ffb5ae;
   --header-film: rgb(36 39 43 / 0.72);
 
+  // Vidro do app (glass_style.dart, glass_edge.dart, frosted_backdrop.dart), tema noturno.
+  // Películas: card 0,10 do painel; barra 0,52 da ardósia mais funda, mais 0,24 na faixa
+  // dos rótulos (aqui somadas, porque no site há texto em toda a barra); topo 0,80 do painel;
+  // aviso 0,65 de preto.
+  --g-film-card: rgb(52 56 62 / 0.1);
+  --g-film-bar: rgb(17 19 22 / 0.72);
+  --g-film-top: rgb(52 56 62 / 0.8);
+  --g-film-toast: rgb(0 0 0 / 0.65);
+  --g-blur-card: 4px;
+  --g-blur-bar: 7px;
+  --g-blur-top: 7px;
+  --g-blur-toast: 18px;
+  // Sombreado (ShadeLayer, força 0,3): escurece embaixo e nas laterais.
+  // Borda de reflexo: branco 0,6 no canto de cima, 0,03 nas laterais, 0,2 no de baixo.
+  // Luz única, vinda de cima (do feixe e do brilho do alto da página): borda mais clara em
+  // cima, um véu de brilho no alto do vidro, um fio de luz interno e sombra caindo para baixo.
+  --g-ring: linear-gradient(180deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.09) 38%, rgb(255 255 255 / 0.05));
+  --g-hi: rgb(255 255 255 / 0.06);
+  --g-inner: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --g-drop: 0 22px 44px -22px rgb(0 0 0 / 0.65);
+  --g-tint: rgb(0 0 0 / 0.12);
+  // Brilho do canto de baixo (CornerGlow, halo 0,2).
+  --g-field: rgb(255 255 255 / 0.16);
+
   --brand: #ffc400; /* só identidade: logo, ação principal, item selecionado */
   --on-brand: #1c1c1a;
 
+  // ===== Sistema de design =====
+  // Espaços: escala de 4 px (todo gap, margem e respiro do site cai nela).
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  // Cantos: pequeno (campos, foco), médio (ícones, chips quadrados), grande (cartões),
+  // extra (painéis) e pílula (botões, chips).
+  --r-sm: 8px;
+  --r-md: 12px;
   --radius: 16px;
-  --gutter: 16px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+  // Tipos: uma família (Inter), sete tamanhos fluidos, quatro pesos (400, 600, 700, 800).
+  --fs-caption: 0.8125rem;
+  --fs-small: 0.9375rem;
+  --fs-body: 1.0625rem;
+  --fs-lead: clamp(1.125rem, 1.06rem + 0.3vw, 1.25rem);
+  --fs-h3: clamp(1.25rem, 1.12rem + 0.6vw, 1.5rem);
+  --fs-stat: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);
+  --fs-h2: clamp(1.875rem, 1.3rem + 2.6vw, 3rem);
+  --fs-display: clamp(2.375rem, 1.2rem + 5vw, 4.5rem);
+  // Linha de leitura: até ~70 caracteres em textos corridos.
+  --measure: 68ch;
+  // Movimento: saída suave para respostas da interface; o resto da página usa as curvas do GSAP.
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  // Margem lateral: cresce com a tela, para nada encostar na borda.
+  --gutter: clamp(16px, 8px + 2.5vw, 32px);
   --max: 1120px;
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/// Mancha de luz: a cor do token com a queda do app (1 → 0,72 → 0,4 → 0,16 → 0,04 → 0).
+@function spot($token) {
+  $falloff: (1, 0.72, 0.4, 0.16, 0.04, 0);
+  $stops: (0%, 22%, 45%, 66%, 85%, 100%);
+  $out: ();
+  @for $i from 1 through 6 {
+    $f: list.nth($falloff, $i);
+    $out: list.append(
+      $out,
+      string.unquote('rgb(from rgb(var(#{$token})) r g b / calc(alpha * #{$f})) #{list.nth($stops, $i)}'),
+      comma
+    );
+  }
+  @return $out;
 }
 
 @mixin light {
@@ -39,10 +135,28 @@
   --bg-1: #f8f9fb;
   --bg-2: #eceff3;
   --bg-3: #d9dfe7;
-  --glow: rgb(255 255 255 / 0.6);
-  --glass: rgb(255 255 255 / 0.72);
-  --glass-shine: rgb(255 255 255 / 0.95);
+  --glow: 255 255 255 / 0.6;
+  --aura-1: 255 210 63 / 0.333;
+  --aura-2: 142 162 191 / 0.25;
+  --grid: 100 116 139 / 0.08;
+  --glass: rgb(250 251 252 / 0.1);
+  --glass-shine: rgb(255 255 255 / 0.55);
+  --glass-glow: rgb(255 255 255 / 0.5);
   --glass-border: rgb(100 116 139 / 0.36);
+  --btn-fill: rgb(220 226 233 / 0.85);
+  // Seletor em vidro: trilho translúcido levemente afundado; a pílula escolhida é vidro claro
+  // (degradê, brilho no alto, fio de borda e a sombra macia dos cartões), não branco chapado.
+  --seg-track: rgb(255 255 255 / 0.38);
+  --seg-track-shadow: inset 0 1px 3px rgb(51 65 85 / 0.1), inset 0 0 0 1px rgb(100 116 139 / 0.2);
+  --seg-fill: linear-gradient(180deg, rgb(255 255 255 / 0.96), rgb(244 247 251 / 0.78));
+  --seg-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgb(100 116 139 / 0.16), 0 6px 14px -6px rgb(51 65 85 / 0.28);
+  --tile-fill: linear-gradient(160deg, rgb(255 255 255 / 0.92), rgb(255 255 255 / 0.45));
+  --tile-shadow: inset 0 1px 0 #ffffff, 0 0 0 1px rgb(100 116 139 / 0.2), 0 6px 14px -6px rgb(51 65 85 / 0.25);
+  --tile-ink: #0b0d10;
+  --btn-text: #14181d;
+  --bevel-line: rgb(100 116 139 / 0.5);
+  --bevel-soft: rgb(100 116 139 / 0.45);
+  --bevel-light: 0.9;
   --glass-shadow: 0 6px 18px rgb(51 65 85 / 0.12);
   --panel: #fafbfc;
   --text: #1b1e22;
@@ -56,6 +170,23 @@
   --warning: #b45309;
   --error: #b3261e;
   --header-film: rgb(248 249 251 / 0.78);
+
+  // Vidro, tema claro: películas do painel quase branco; sombreado bem leve (0,06); a borda
+  // de reflexo usa a ardósia da borda do tema (1 → 0,08 → 0,45).
+  --g-film-card: rgb(250 251 252 / 0.1);
+  --g-film-bar: rgb(250 251 252 / 0.66);
+  --g-film-top: rgb(250 251 252 / 0.82);
+  --g-film-toast: rgb(255 255 255 / 0.82);
+  --g-ring: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(100 116 139 / 0.28) 45%, rgb(100 116 139 / 0.4));
+  --g-hi: rgb(255 255 255 / 0.5);
+  --g-inner: inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --g-drop: 0 18px 36px -20px rgb(51 65 85 / 0.32);
+  --g-tint: rgb(0 0 0 / 0.02);
+  // campos: brancos sobre o painel acinzentado, com borda e sombra interna leve (o cinza
+  // do app sumia no fundo do site)
+  --g-field: #ffffff;
+  --g-field-line: rgb(100 116 139 / 0.38);
+  --g-field-shadow: inset 0 1px 2px rgb(51 65 85 / 0.08);
 }
 
 @media (prefers-color-scheme: light) {
@@ -73,39 +204,69 @@
   box-sizing: border-box;
 }
 
+// Sem scroll-behavior: smooth: o deslize entre seções é feito pelo GSAP, e os dois
+// juntos travam a rolagem.
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  // Sem ancoragem de rolagem: o navegador corrigia a posição em 1–2 px quando algo acima
+  // mudava de altura, e a página saía da parada.
+  overflow-anchor: none;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font);
-  font-size: 1.0625rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--text);
   background-color: var(--bg-2);
+  // Fundo escuro com uma luz só no alto, centrada (o halo de onde desce o feixe), um
+  // resto de âmbar à esquerda e ardósia no canto de baixo. Queda quase gaussiana, sem anel.
   background-image:
-    radial-gradient(ellipse 90% 60% at 85% -5%, var(--glow), transparent 70%),
-    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 45%, var(--bg-3) 100%);
+    radial-gradient(ellipse 85vw 75vh at 50% -12%, #{spot(--glow)}),
+    radial-gradient(circle 70vw at 0% 0%, #{spot(--aura-1)}),
+    radial-gradient(circle 90vw at 100% 100%, #{spot(--aura-2)}),
+    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 40%, var(--bg-3) 100%);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  // Grade fina de 72 px sob a luz do alto, que some em direção às bordas e ao pé da tela.
+  // Fica parada como o fundo, abaixo de todo o conteúdo.
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgb(var(--grid)) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid)) 1px, transparent 1px);
+    background-size: 72px 72px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 100%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 0%, transparent 100%);
+  }
 }
 
+// Títulos: quanto maior, mais justo o espaço entre letras e linhas.
 h1,
 h2,
 h3 {
-  line-height: 1.12;
-  letter-spacing: -0.02em;
   margin: 0;
   text-wrap: balance;
+}
+h1 {
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+h2 {
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+h3 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 p {
   margin: 0;
@@ -113,6 +274,25 @@ p {
 }
 a {
   color: inherit;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+// Links no meio do texto: sublinhados sempre (não dependem só da cor) e mais grossos ao passar.
+p a:hover,
+li a:not([class]):hover {
+  text-decoration-thickness: 2px;
+}
+// Perguntas que abrem e fecham: mãozinha, leve realce ao passar e foco dentro do cartão.
+summary {
+  cursor: pointer;
+  border-radius: inherit;
+  transition: background-color 0.15s ease;
+  &:hover {
+    background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+  &:focus-visible {
+    outline-offset: -3px;
+  }
 }
 img,
 svg {
@@ -130,7 +310,7 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 
 .sr-only {
@@ -153,16 +333,31 @@ textarea {
 }
 
 /* Vidro: translúcido, com reflexo diagonal e borda clara. Sem desfoque (custo). */
+// Vidro dos cards, como no app: película quase transparente com desfoque leve, sombreado de
+// luz vinda de cima, borda de reflexo e brilho no canto de baixo. Com "aumentar contraste"
+// do sistema, vira fundo sólido com borda firme.
 .glass {
-  background:
-    linear-gradient(135deg, var(--glass-shine) 0%, transparent 38%),
-    var(--glass);
-  border: 1px solid var(--glass-border);
+  @include glass.glass(card);
   border-radius: var(--radius);
-  box-shadow: var(--glass-shadow);
 }
+// Variantes por tipo de vidro.
+.glass-bar {
+  @include glass.glass(bar);
+}
+.glass-top {
+  @include glass.glass(top);
+}
+.glass-toast {
+  @include glass.glass(toast);
+}
+// Pílula de vidro (chips, etiquetas).
+.glass-pill {
+  @include glass.glass(card);
+  border-radius: var(--r-pill);
+}
+
 .eyebrow {
-  font-size: 0.8125rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -170,7 +365,9 @@ textarea {
 }
 
 .lead {
-  font-size: 1.125rem;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  max-width: var(--measure);
   color: var(--text-2);
 }
 
@@ -180,32 +377,101 @@ textarea {
   justify-content: center;
   gap: 8px;
   min-height: 48px;
-  padding: 12px 22px;
-  border-radius: 999px;
+  padding: 12px 24px;
+  border-radius: var(--r-pill);
   border: 1px solid transparent;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform 0.2s ease,
-    background-color 0.2s ease;
-  &:active {
-    transform: scale(0.97);
+    transform 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out),
+    filter 0.2s var(--ease-out);
+  // Estados: passar o mouse sobe 1 px e clareia; apertar afunda; desativado apaga.
+  &:hover {
+    transform: translateY(-1px);
   }
+  &:active {
+    transform: translateY(0) scale(0.97);
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+  }
+  // Carregando: um anel girando antes do texto (o texto também muda, para não depender
+  // só do giro).
+  &[aria-busy='true'] {
+    cursor: progress;
+    opacity: 0.85;
+    &::before {
+      content: '';
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      animation: spin 0.8s linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover,
+    &:active {
+      transform: none;
+    }
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+// Chanfro do vidro: linha fina e escura em volta, faixa de luz por dentro (mais forte em
+// cima) e sombra só do lado de fora.
+@mixin bevel($line, $light, $shadow: true) {
+  $outer: 0 0 0 transparent;
+  @if $shadow {
+    $outer: 0 3px 6px rgb(0 0 0 / 0.16);
+  }
+  border-color: $line;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / calc(#{$light} * 0.9)),
+    inset 0 -1px 0 rgb(255 255 255 / calc(#{$light} * 0.45)),
+    inset 0 0 0 1.5px rgb(255 255 255 / calc(#{$light} * 0.2)),
+    $outer;
 }
 .btn-brand {
   background: var(--brand);
   color: var(--on-brand);
+  // sem a linha escura do chanfro: o amarelo já se destaca sozinho
+  @include bevel(transparent, 0.6);
+  // --glow-f: brilho embaixo, ligado pelas ações principais de cada página
+  filter: var(--glow-f, none);
+  &:hover:not(:disabled) {
+    filter: var(--glow-f,) brightness(1.06) saturate(1.05);
+  }
 }
+// Principal: vidro translúcido com texto escuro (quase branco no noturno, cinza claro no claro).
 .btn-primary {
-  background: var(--btn);
-  color: var(--on-btn);
+  background: var(--btn-fill);
+  color: var(--btn-text);
+  @include bevel(var(--bevel-line), var(--bevel-light));
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
 }
+// Secundário: vidro claro discreto.
 .btn-ghost {
-  background: var(--glass);
-  border-color: var(--glass-border);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--text);
+  @include bevel(var(--bevel-soft), calc(var(--bevel-light) * 0.5), false);
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+  }
 }
 
 .section {
@@ -215,6 +481,160 @@ textarea {
   }
 }
 .section-title {
-  font-size: clamp(1.9rem, 6.5vw, 3rem);
-  font-weight: 750;
+  font-size: var(--fs-h2);
+  font-weight: 800;
+}
+
+// ===== Linguagem das referências, na paleta do Zelo =====
+// Luz dos feixes e horizontes: ardósia-azulada clara (a mesma família da mancha de luz do
+// app), nunca o amarelo da marca, que fica só no logo, na ação principal e nas marcas.
+:root {
+  --beam: 176 196 230;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --beam: 100 116 139;
+  }
+}
+:root[data-theme='light'] {
+  --beam: 100 116 139;
+}
+
+// Chip de vidro antes dos títulos (com ícone ou ponto).
+.chip {
+  @include glass.glass(card);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text);
+  --icon: 16px;
+}
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 25%, transparent);
+}
+
+// Segunda parte do título em degradê: do texto principal ao secundário (os dois passam
+// contraste 4,5 no fundo, então todo o degradê também passa).
+.grad {
+  background: linear-gradient(180deg, var(--text) 0%, var(--text-2) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  @media (prefers-contrast: more) {
+    background: none;
+    color: var(--text);
+  }
+}
+
+// Cabeçalho de seção centralizado, com um fio de luz descendo até o chip.
+.sec-head {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  margin-bottom: 36px;
+  .section-title {
+    margin: 0;
+    max-width: 18em;
+  }
+  .lead {
+    max-width: 34em;
+  }
+  &::before {
+    content: '';
+    width: 1px;
+    height: 56px;
+    margin-bottom: -8px;
+    background: linear-gradient(180deg, transparent, rgb(var(--beam) / 0.7));
+    box-shadow: 0 0 12px 1px rgb(var(--beam) / 0.35);
+  }
+}
+
+// Feixe de luz que desce do alto (a seção precisa de position e overflow hidden).
+.beam {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(760px, 160vw);
+  height: 560px;
+  translate: -50% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 14% 60% at 50% 0%, rgb(var(--beam) / 0.45), transparent 70%),
+    radial-gradient(ellipse 45% 85% at 50% 0%, rgb(var(--beam) / 0.16), transparent 75%);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  filter: blur(6px);
+}
+// Ícone do Zelo num círculo de vidro, aceso por baixo pelo feixe.
+.hero-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  @include glass.glass(bar);
+  --logo-size: 40px;
+  // a luz que cai no ícone e acende a borda de baixo
+  &::after {
+    content: '';
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: -2px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgb(var(--beam) / 0.55);
+    filter: blur(8px);
+  }
+}
+// Números em destaque, numa barra de vidro com divisórias.
+.hero-stats {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 16px 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  max-width: 720px;
+  li {
+    display: grid;
+    // os números ficam todos na mesma linha, e cada texto logo abaixo do seu número
+    align-content: start;
+    gap: 4px;
+    padding: 0 8px;
+    & + li {
+      border-left: 1px solid var(--glass-border);
+    }
+  }
+  strong {
+    white-space: nowrap;
+    font-size: var(--fs-stat);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  span {
+    font-size: var(--fs-caption);
+    line-height: 1.3;
+    color: var(--text-2);
+  }
+}
+
+// Enquanto o "Como funciona" está fixo no celular, o botão de voltar ao topo some: cobriria o passo.
+@media (max-width: 899px) {
+  :root.how-pinned .to-top.on {
+    opacity: 0;
+    pointer-events: none;
+  }
 }

@@ -1,0 +1,63 @@
+// Vidro do Zelo: película e desfoque por tipo, como no app (glass_style.dart).
+// A luz é uma só e vem de cima, para todos os elementos igual: borda mais clara no alto,
+// um véu de brilho na parte de cima do vidro, um fio de luz por dentro e a sombra caindo
+// para baixo. Nada de brilho em canto ou reflexo diagonal, que pareciam várias lâmpadas.
+// Os valores de cada tema ficam nas variáveis --g-* de styles.scss.
+
+// Película + véu de luz + sombra + desfoque. $kind: card, bar, top ou toast.
+@mixin fill($kind: card) {
+  background:
+    linear-gradient(180deg, var(--g-hi), transparent 45%),
+    linear-gradient(var(--g-tint), var(--g-tint)),
+    var(--g-film-#{$kind});
+  box-shadow: var(--g-inner), var(--g-drop);
+  -webkit-backdrop-filter: blur(var(--g-blur-#{$kind})) saturate(1.2);
+  backdrop-filter: blur(var(--g-blur-#{$kind})) saturate(1.2);
+  @media (prefers-contrast: more) {
+    background: var(--panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+// Contorno: um anel de 1 px, mais claro em cima (onde bate a luz).
+// Vai num pseudo-elemento posicionado sobre o elemento (que precisa de position).
+@mixin edge {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--g-ring);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  @media (prefers-contrast: more) {
+    background: var(--glass-border);
+  }
+}
+
+// Atalho: vidro completo num elemento, com a borda no ::before.
+@mixin glass($kind: card) {
+  position: relative;
+  border: 0;
+  @include fill($kind);
+  &::before {
+    @include edge;
+  }
+}
+
+// Campo de formulário: o "field" do app, cheio e sem linha.
+@mixin field {
+  background: var(--g-field);
+  border: 1px solid var(--g-field-line, transparent);
+  box-shadow: var(--g-field-shadow, none);
+  @media (prefers-contrast: more) {
+    background: var(--panel);
+    border-color: var(--glass-border);
+  }
+}
