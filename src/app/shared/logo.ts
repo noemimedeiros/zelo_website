@@ -26,7 +26,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <span class="sr-only">Zelo</span>
   `,
   styles: `
-    :host { display: inline-flex; align-items: center; gap: 10px; color: var(--text); }
+    :host { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
     .icon { width: var(--logo-size, 36px); height: var(--logo-size, 36px); }
     .word { height: calc(var(--logo-size, 36px) * 0.62); width: auto; }
   `,
