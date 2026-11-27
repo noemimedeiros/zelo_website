@@ -1,0 +1,133 @@
+// Trilho lateral: fixo à direita, no meio da altura da tela. Só no desktop.
+:host {
+  display: none;
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  right: clamp(12px, 2vw, 32px);
+  translate: 0 -50%;
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+.rail {
+  position: relative;
+}
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+li {
+  position: relative;
+}
+
+// A linha: um trilho fino de ponta a ponta e, por cima, o trecho já percorrido.
+// Vai do centro do primeiro ponto ao centro do último (metade de um item em cima e embaixo).
+.track {
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  right: 17px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--glass-border);
+}
+.fill {
+  display: block;
+  width: 100%;
+  border-radius: 2px;
+  background: var(--text-2);
+  transition: height 0.15s linear;
+}
+
+button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 36px;
+  height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  &:focus-visible {
+    outline-offset: 0;
+    border-radius: 50%;
+  }
+}
+
+// Pontos: vazios adiante, cheios nos que já passaram, maior e amarelo no atual.
+.dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin-right: 12px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 2px var(--text-2);
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.done .dot {
+  background: var(--text-2);
+}
+.on .dot {
+  transform: scale(1.35);
+  background: var(--brand); // marca do item selecionado
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent),
+    inset 0 0 0 2px color-mix(in srgb, #000 25%, var(--brand));
+}
+button:hover .dot {
+  transform: scale(1.2);
+}
+.on button:hover .dot {
+  transform: scale(1.35);
+}
+
+// Rótulo: pílula de vidro à esquerda do ponto. O da seção atual fica à mostra (em telas
+// largas, onde há margem livre); os outros aparecem ao passar o mouse ou com o foco.
+.label {
+  position: absolute;
+  right: calc(100% + 4px);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text);
+  opacity: 0;
+  translate: 8px 0;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    translate 0.3s var(--ease-out);
+}
+button:hover .label,
+button:focus-visible .label {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (min-width: 1440px) {
+  .on .label {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot,
+  .label,
+  .fill {
+    transition: none;
+  }
+}
