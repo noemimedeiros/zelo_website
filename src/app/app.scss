@@ -1,10 +1,12 @@
+@use '../styles/glass' as glass;
+
 .skip {
   position: absolute;
   left: 12px;
   top: -60px;
   z-index: 100;
-  padding: 10px 16px;
-  border-radius: 999px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
   background: var(--btn);
   color: var(--on-btn);
   font-weight: 600;
@@ -26,98 +28,356 @@
   gap: 12px;
   pointer-events: auto;
 }
-.header-in::before {
-  content: '';
-  position: absolute;
-  inset: 0 var(--gutter);
-  z-index: -1;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-  background: var(--header-film);
-  box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
-}
 .header-in {
   position: relative;
   min-height: 56px;
-  padding-inline: calc(var(--gutter) + 10px);
+}
+// Logo e ações ganham uma película própria, para ler bem sobre qualquer parte da página.
+.brand,
+.head-actions {
+  position: relative;
+  border-radius: var(--r-pill);
+  padding: 8px;
+}
+.brand {
+  padding: 8px 16px 8px 8px;
+  @include glass.glass(bar);
 }
 .brand {
   display: inline-flex;
   text-decoration: none;
   --logo-size: 34px;
 }
+// Navegação no centro, numa pílula de vidro (como a barra de abas do app).
 .nav {
   display: none;
-  margin-left: auto;
-  gap: 4px;
+  left: 50%;
+  translate: -50% 0;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  @include glass.glass(bar);
+  position: absolute; // depois do vidro, que define position: relative
   a {
-    padding: 8px 14px;
-    border-radius: 999px;
+    padding: 8px 12px;
+    border-radius: var(--r-pill);
     text-decoration: none;
-    font-weight: 550;
-    font-size: 0.95rem;
+    font-weight: 600;
+    font-size: var(--fs-small);
     color: var(--text-2);
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
     &:hover {
       color: var(--text);
-      background: var(--glass);
+      background: color-mix(in srgb, var(--text) 8%, transparent);
+    }
+    position: relative;
+    z-index: 1; // por cima do indicador
+    // onde a pessoa está: texto cheio (o fundo e a marca amarela vêm do indicador)
+    &.on {
+      color: var(--text);
+      &:hover {
+        background: none;
+      }
     }
   }
-  @media (min-width: 768px) {
+  // Scrollspy: a pílula desliza até o link da seção na tela, com a marca amarela embaixo.
+  .nav-ind {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    width: 0;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      translate 0.45s var(--ease-out),
+      width 0.45s var(--ease-out),
+      opacity 0.25s ease;
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 12px;
+      height: 3px;
+      translate: -50% 0;
+      border-radius: var(--r-pill);
+      background: var(--brand);
+    }
+    &.show {
+      opacity: 1;
+    }
+    // primeira aparição: já no lugar, sem deslizar
+    &.snap {
+      transition: opacity 0.25s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity 0.15s ease;
+    }
+  }
+  @media (min-width: 1024px) {
     display: flex;
   }
 }
-.theme-btn {
+.head-actions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  @include glass.glass(bar);
+}
+.head-cta {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: var(--fs-small);
+  // no celular, a ação principal fica dentro do menu
+  @media (max-width: 559px) {
+    display: none;
+  }
+}
+.theme-btn.menu-btn {
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+// Menu do celular: um painel de vidro logo abaixo do cabeçalho.
+.menu-wrap {
+  position: relative;
+  pointer-events: none;
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+.menu {
+  position: absolute;
+  top: 8px;
+  left: var(--gutter);
+  right: var(--gutter);
+  display: grid;
+  gap: 16px;
+  padding: 8px 8px 16px;
+  border-radius: var(--r-xl);
+  // desfoque forte: o menu fica por cima do conteúdo e precisa ser lido sem interferência
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -8px;
+  transition:
+    opacity 0.2s var(--ease-out),
+    translate 0.2s var(--ease-out),
+    visibility 0s linear 0.2s;
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    pointer-events: auto;
+    transition:
+      opacity 0.2s var(--ease-out),
+      translate 0.2s var(--ease-out);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  li + li {
+    border-top: 1px solid var(--glass-border);
+  }
+  li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: var(--r-md);
+    font-size: var(--fs-lead);
+    font-weight: 600;
+    text-decoration: none;
+    --icon: 20px;
+    app-icon {
+      color: var(--text-2);
+    }
+    &:hover {
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+    // destino atual: peso, marca amarela e texto (aria-current) — não só cor
+    &.on {
+      position: relative;
+      // uma barrinha só do lado esquerdo, reta de cima a baixo, pontas arredondadas e um
+      // brilho leve (a sombra interna seguia os cantos do item e dobrava em cima e embaixo)
+      &::before {
+        content: '';
+        position: absolute;
+        left: 4px;
+        top: 12px;
+        bottom: 12px;
+        width: 3px;
+        border-radius: var(--r-pill);
+        background: var(--brand);
+        box-shadow: 0 0 8px 1px color-mix(in srgb, var(--brand) 55%, transparent);
+      }
+    }
+  }
+  .btn {
+    margin-inline: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &.open {
+      transition: none;
+    }
+  }
+}
+.theme-btn {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   cursor: pointer;
-  @media (min-width: 768px) {
-    margin-left: 0;
+  transition: background-color 0.15s ease;
+  &:hover {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
   }
 }
 
 .site-footer {
-  padding: 48px 0 40px;
-  border-top: 1px solid var(--glass-border);
-  font-size: 0.95rem;
+  position: relative;
+  margin-top: 40px;
+  padding: 56px 0 28px;
+  font-size: var(--fs-small);
   color: var(--text-2);
+  // linha de luz no topo do rodapé, que some nas pontas
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border), transparent);
+  }
 }
 .foot-in {
   display: grid;
-  gap: 24px;
-  @media (min-width: 768px) {
-    grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  grid-template-columns: 1fr 1fr;
+  @media (min-width: 900px) {
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
   }
 }
 .foot-brand {
+  grid-column: 1 / -1;
   display: grid;
-  gap: 10px;
+  gap: 8px;
+  align-content: start;
+  max-width: 22em;
   --logo-size: 32px;
+  @media (min-width: 900px) {
+    grid-column: auto;
+  }
 }
-.foot-links {
+.foot-tag {
+  font-size: var(--fs-caption);
+}
+.foot-col {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   align-content: start;
   a {
-    color: var(--text);
-    padding: 6px 0;
-    text-underline-offset: 3px;
+    display: flex;
+    align-items: center;
+    min-height: 44px; // área de toque
+    color: var(--text-2);
+    text-decoration: none;
+    &:hover {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 }
-.foot-emergency,
-.foot-copy {
-  @media (min-width: 768px) {
-    grid-column: 1 / -1;
-  }
-}
-.foot-emergency a {
+.foot-t {
+  margin-bottom: 8px;
   color: var(--text);
-  font-weight: 650;
+  font-weight: 700;
+}
+.foot-bottom {
+  display: grid;
+  gap: 12px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+  font-size: var(--fs-small);
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
+.foot-emergency {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  --icon: 18px;
+  app-icon {
+    color: var(--info);
+    margin-top: 2px;
+  }
+  a {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+// Voltar ao topo: um círculo de vidro no canto, que aparece depois de uma tela rolada.
+.to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--text);
+  cursor: pointer;
+  --icon: 22px;
+  @include glass.glass(bar);
+  position: fixed; // depois do vidro, que define position: relative
+  &::before {
+    border-radius: 50%;
+  }
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+  &.on {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+  &.on:hover {
+    translate: 0 -3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// A página carrega em pedaços: sem altura mínima, o rodapé aparecia no alto e era empurrado
+// para baixo quando o conteúdo chegava (deslocamento de layout, CLS).
+main {
+  display: block;
+  min-height: 100svh;
 }

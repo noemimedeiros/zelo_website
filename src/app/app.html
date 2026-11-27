@@ -3,19 +3,60 @@
 <header class="site-header">
   <div class="wrap header-in">
     <a routerLink="/" class="brand" aria-label="Zelo, página inicial"><app-logo /></a>
-    <nav class="nav" aria-label="Seções">
-      <a routerLink="/" fragment="como-funciona">Como funciona</a>
-      <a routerLink="/" fragment="detalhes">Dúvidas</a>
-      <a routerLink="/" fragment="participar">Participar</a>
+    <nav class="nav" aria-label="Principal">
+      <span class="nav-ind" aria-hidden="true"></span>
+      @for (l of links; track l.label) {
+        @if (l.route) {
+          <a [routerLink]="l.route" routerLinkActive="on" ariaCurrentWhenActive="page">{{ l.label }}</a>
+        } @else {
+          <a [href]="'/#' + l.id" (click)="goTo($event, l.id!)" [class.on]="current() === l.id"
+            [attr.aria-current]="current() === l.id ? 'location' : null">{{ l.label }}</a>
+        }
+      }
     </nav>
-    <button
-      type="button"
-      class="theme-btn"
-      (click)="theme.toggle()"
-      [attr.aria-label]="theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
-    >
-      <app-icon [name]="theme.current() === 'dark' ? 'sun' : 'moon'" />
-    </button>
+    <div class="head-actions">
+      <button
+        type="button"
+        class="theme-btn"
+        (click)="theme.toggle()"
+        [attr.aria-label]="theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
+      >
+        <app-icon [name]="theme.current() === 'dark' ? 'sun' : 'moon'" />
+      </button>
+      <button
+        #menuBtn
+        type="button"
+        class="theme-btn menu-btn"
+        aria-controls="menu"
+        [attr.aria-expanded]="menuOpen()"
+        [attr.aria-label]="menuOpen() ? 'Fechar menu' : 'Abrir menu'"
+        (click)="toggleMenu()"
+      >
+        <app-icon [name]="menuOpen() ? 'close' : 'list'" />
+      </button>
+      <a class="btn btn-primary head-cta" href="/#participar" (click)="goTo($event, 'participar')">Testar o beta</a>
+    </div>
+  </div>
+
+  <!-- Menu do celular: os mesmos destinos do menu do desktop, mais a ação principal -->
+  <div class="wrap menu-wrap">
+    <nav id="menu" class="menu glass-top" aria-label="Principal" [class.open]="menuOpen()" [attr.inert]="menuOpen() ? null : ''">
+      <ul>
+        @for (l of links; track l.label) {
+          <li>
+            @if (l.route) {
+              <a [routerLink]="l.route" routerLinkActive="on" ariaCurrentWhenActive="page" (click)="closeMenu()">
+                {{ l.label }}<app-icon name="arrow" />
+              </a>
+            } @else {
+              <a [href]="'/#' + l.id" (click)="goTo($event, l.id!); closeMenu()" [class.on]="current() === l.id"
+                [attr.aria-current]="current() === l.id ? 'location' : null">{{ l.label }}<app-icon name="arrow" /></a>
+            }
+          </li>
+        }
+      </ul>
+      <a class="btn btn-brand" href="/#participar" (click)="goTo($event, 'participar'); closeMenu()">Quero testar o Zelo</a>
+    </nav>
   </div>
 </header>
 
@@ -23,20 +64,48 @@
   <router-outlet />
 </main>
 
+<button
+  type="button"
+  class="to-top"
+  [class.on]="showTop()"
+  [attr.tabindex]="showTop() ? null : -1"
+  [attr.aria-hidden]="showTop() ? null : 'true'"
+  (click)="toTop()"
+  aria-label="Voltar ao topo"
+>
+  <app-icon name="up" [weight]="2.2" />
+</button>
+
 <footer class="site-footer">
   <div class="wrap foot-in">
     <div class="foot-brand">
       <app-logo />
       <p>Um jeito simples de cuidar da sua cidade junto com quem mora nela.</p>
+      <p class="foot-tag">Gratuito · Android · em beta</p>
     </div>
-    <nav class="foot-links" aria-label="Rodapé">
-      <a routerLink="/" fragment="participar">Participar do Zelo</a>
-      <a routerLink="/privacidade">Política de privacidade e termos</a>
+    <nav class="foot-col" aria-label="O Zelo">
+      <p class="foot-t">O Zelo</p>
+      <a href="/#como-funciona" (click)="goTo($event, 'como-funciona')">Como funciona</a>
+      <a routerLink="/recursos">Recursos</a>
+      <a href="/#detalhes" (click)="goTo($event, 'detalhes')">Dúvidas</a>
     </nav>
+    <nav class="foot-col" aria-label="Participe">
+      <p class="foot-t">Participe</p>
+      <a href="/#participar" (click)="goTo($event, 'participar')">Testar o beta</a>
+      <a href="/#participar" (click)="goTo($event, 'participar')">Conversar com a gente</a>
+      <a href="/#participar" (click)="goTo($event, 'participar')">Sou de um órgão público</a>
+    </nav>
+    <nav class="foot-col" aria-label="Legal">
+      <p class="foot-t">Legal</p>
+      <a routerLink="/privacidade">Privacidade e termos</a>
+    </nav>
+  </div>
+  <div class="wrap foot-bottom">
     <p class="foot-emergency">
-      O Zelo não é canal de emergência. Em caso de risco à vida, ligue
-      <a href="tel:190">190</a> (Polícia), <a href="tel:192">192</a> (SAMU) ou <a href="tel:193">193</a> (Bombeiros).
+      <app-icon name="info" />
+      <span>O Zelo não é canal de emergência. Em caso de risco à vida, ligue
+      <a href="tel:190">190</a> (Polícia), <a href="tel:192">192</a> (SAMU) ou <a href="tel:193">193</a> (Bombeiros).</span>
     </p>
-    <p class="foot-copy">© {{ year }} Zelo · Gratuito · Android, em beta</p>
+    <p class="foot-copy">© {{ year }} Zelo</p>
   </div>
 </footer>
