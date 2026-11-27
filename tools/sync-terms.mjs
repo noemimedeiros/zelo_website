@@ -12,7 +12,8 @@ const source = resolve(
 );
 const target = resolve(here, '../src/app/privacy/terms.data.ts');
 
-const dart = readFileSync(source, 'utf8');
+// O repositório do app pode vir com quebras de linha do Windows (CRLF).
+const dart = readFileSync(source, 'utf8').replaceAll('\r\n', '\n');
 
 /** Junta literais Dart adjacentes ('a' 'b') de um trecho de código. */
 function joinLiterals(code) {
@@ -30,6 +31,7 @@ const consts = {
   kTermsVersion: constString('kTermsVersion'),
   kPrivacyContact: constString('kPrivacyContact'),
   kAgencyRules: constString('kAgencyRules'),
+  kTermsChanges: dart.includes('const kTermsChanges') ? constString('kTermsChanges') : '',
 };
 
 const interpolate = (text) =>
@@ -59,6 +61,9 @@ const out = `// Gerado por tools/sync-terms.mjs a partir de zelo_app/lib/feature
 export const TERMS_VERSION = ${JSON.stringify(consts.kTermsVersion)};
 
 export const PRIVACY_CONTACT = ${JSON.stringify(consts.kPrivacyContact)};
+
+/** O que mudou desde a versão anterior (vazio se o app não informar). */
+export const TERMS_CHANGES = ${JSON.stringify(consts.kTermsChanges)};
 
 export const TERMS_SECTIONS: readonly { title: string; body: string }[] = ${JSON.stringify(sections, null, 2)};
 `;
