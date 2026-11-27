@@ -1,0 +1,744 @@
+@use '../../styles/glass' as glass;
+
+// Mobile primeiro; duas colunas (texto e figura) a partir de 900px.
+:host {
+  display: block;
+  --nav-h: 56px;
+}
+
+// Ilustrações em vidro (shared/glass-art.ts): sem moldura, direto no fundo da página.
+.r-glass {
+  width: 100%;
+}
+
+// Abertura centralizada, com o feixe de luz e o ícone, como a da página inicial.
+.r-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 80px 0 32px;
+  text-align: center;
+}
+.r-crumbs {
+  position: relative;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.r-hero-in {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  h1 {
+    font-size: var(--fs-display);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+  }
+  .lead {
+    max-width: 36em;
+  }
+}
+.pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  span {
+    padding: 8px 12px;
+    border-radius: var(--r-pill);
+    @include glass.glass(card);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+}
+
+// Atalhos das seções: ficam presos logo abaixo do cabeçalho. No celular rolam de lado.
+.r-nav {
+  position: sticky;
+  top: 74px;
+  z-index: 20;
+  margin-bottom: 8px;
+}
+// O vidro e a borda ficam numa caixa parada; só a faixa de dentro rola de lado. Com o
+// vidro na própria faixa, a borda rolava junto e cobria só os primeiros atalhos.
+.r-nav-box {
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  // o vidro do topo que reaparece ao rolar, no app: película 0,80, tem texto secundário
+  @include glass.glass(top);
+  &::before {
+    z-index: 1; // a borda por cima dos atalhos que passam rolando
+  }
+}
+.r-nav-in {
+  position: relative; // o indicador rola junto com os atalhos
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  a {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--r-pill);
+    text-decoration: none;
+    font-size: var(--fs-small);
+    font-weight: 600;
+    color: var(--text-2);
+    --icon: 18px;
+    z-index: 1; // por cima do indicador
+    transition: color 0.2s ease;
+    &:hover {
+      color: var(--text);
+    }
+    // a seção atual: texto cheio (o fundo e a marca amarela vêm do indicador)
+    &.on {
+      color: var(--text);
+    }
+  }
+  // "safe": centraliza quando cabe; se não couber, começa do primeiro atalho
+  justify-content: safe center;
+  @media (min-width: 900px) {
+    a {
+      padding: 8px 12px;
+      font-size: var(--fs-small);
+    }
+  }
+}
+
+// Scrollspy: a pílula desliza de um atalho ao outro conforme a seção na tela.
+.r-nav-ind {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  height: 40px;
+  width: 0;
+  border-radius: var(--r-pill);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 0.45s var(--ease-out),
+    width 0.45s var(--ease-out),
+    opacity 0.25s ease;
+  &::after {
+    // marca amarela do item selecionado
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    width: 14px;
+    height: 3px;
+    translate: -50% 0;
+    border-radius: 2px;
+    background: var(--brand);
+  }
+  &.show {
+    opacity: 1;
+  }
+  &.snap {
+    transition: opacity 0.25s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 0.15s ease;
+  }
+}
+
+.rsec {
+  padding-block: 56px;
+  scroll-margin-top: calc(74px + var(--nav-h) + 8px);
+  position: relative;
+  // separador de luz entre as seções: um fio que some nas pontas
+  & + .rsec::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--beam) / 0.45), transparent);
+  }
+  @media (min-width: 900px) {
+    padding-block: 88px;
+  }
+}
+.r-grid {
+  display: grid;
+  gap: 28px;
+  @media (min-width: 900px) {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 64px;
+    align-items: start;
+    .flip & {
+      grid-template-columns: 1.15fr 0.85fr;
+      .r-art {
+        order: 2;
+      }
+    }
+  }
+}
+.r-art {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  max-width: 240px; // no celular a figura é apoio: menor, para o título aparecer logo
+  justify-self: center;
+  @media (min-width: 900px) {
+    position: sticky;
+    top: 160px;
+    max-width: 380px;
+  }
+}
+
+.r-head {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  h2 {
+    font-size: var(--fs-h2);
+    font-weight: 800;
+  }
+}
+.r-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  @include glass.glass(card);
+  --icon: 22px;
+}
+
+// Números em destaque
+.facts {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.fact {
+  display: grid;
+  gap: 2px;
+  padding: 16px 16px;
+  strong {
+    font-size: var(--fs-stat);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  span {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+    line-height: 1.35;
+  }
+}
+
+// Registrar: os dois jeitos em abas, cada um num quadro de vidro próprio. O seletor é o
+// mesmo da página inicial (pílula clara deslizando).
+.ways {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+.ways-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 420px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--seg-track);
+  box-shadow: var(--seg-track-shadow);
+  --icon: 18px;
+  button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    color: var(--text-2);
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.25s ease;
+    &:hover {
+      color: var(--text);
+    }
+    &.on {
+      color: var(--btn-text);
+    }
+  }
+  small {
+    min-width: 22px;
+    padding: 0 8px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: var(--fs-caption);
+    font-weight: 700;
+  }
+}
+.ways-ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-pill);
+  background: var(--seg-fill);
+  box-shadow: var(--seg-shadow);
+  transition: translate 0.35s var(--ease-out);
+  &.right {
+    translate: 100% 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+.ways-pane {
+  container-type: inline-size; // o arranjo de dentro segue a largura do quadro, não a da tela
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  &[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: pane-in 0.35s var(--ease-out);
+  }
+}
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+// Dentro de cada aba: primeiro um exemplo visual com a frase, depois a lista das categorias
+// como texto com ícone, separada por linhas finas (sem um cartão por item).
+.pane-intro {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--glass-border);
+  @container (min-width: 600px) {
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+  }
+  p {
+    color: var(--text-2);
+    max-width: 44ch;
+  }
+  strong {
+    color: var(--text);
+  }
+}
+// Com foto: as cinco posições de foto, a primeira maior e marcada como capa.
+.slots {
+  display: grid;
+  grid-template-columns: 64px repeat(4, 30px);
+  grid-template-rows: 30px 30px;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.slot {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--glass-border);
+  &:nth-child(2),
+  &:nth-child(3) {
+    grid-row: 1;
+  }
+  &:nth-child(4),
+  &:nth-child(5) {
+    grid-row: 2;
+  }
+  &:nth-child(2),
+  &:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+  &:nth-child(3),
+  &:nth-child(5) {
+    grid-column: 4 / span 2;
+  }
+}
+.slot.cover {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  background: var(--tile-fill);
+  box-shadow: var(--tile-shadow);
+  color: var(--tile-ink);
+  --icon: 20px;
+  b {
+    font-size: var(--fs-caption);
+    font-weight: 800;
+  }
+}
+// Sem foto: como um problema desses aparece na lista do app.
+.sample {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 340px;
+  padding: 8px 16px 8px 8px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.sample-art {
+  flex: none;
+  width: 56px;
+}
+.sample-text {
+  display: grid;
+  gap: 2px;
+  b {
+    font-size: var(--fs-small);
+    line-height: 1.3;
+  }
+  small {
+    color: var(--text-2);
+    font-size: var(--fs-caption);
+  }
+}
+.pane-sub {
+  margin-top: 20px;
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.cat-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  column-gap: 24px;
+  @container (min-width: 360px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  @container (min-width: 640px) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 60%, transparent);
+    font-weight: 600;
+    --icon: 20px;
+  }
+  app-icon {
+    color: var(--text-2);
+  }
+  &.glassy li {
+    min-height: 52px;
+  }
+  // nomes das categorias sem foto são mais longos: três colunas só com bastante espaço
+  &.glassy {
+    @container (min-width: 640px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    @container (min-width: 820px) {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+  }
+  .cat-glass {
+    flex: none;
+    width: 36px;
+  }
+}
+
+// Detalhes por assunto: linhas separadas por fios, sem cartão. O título de cada grupo é a
+// linha clicável; o texto abre logo abaixo, alinhado com o título.
+.groups {
+  display: grid;
+  margin-top: 32px;
+  border-top: 1px solid var(--glass-border);
+}
+.group {
+  border-bottom: 1px solid var(--glass-border);
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    margin-inline: -8px; // o realce do mouse passa um pouco das bordas do texto
+    padding: 12px 8px;
+    border-radius: var(--r-md);
+    list-style: none;
+    font-weight: 700;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    > app-icon {
+      margin-left: auto;
+      color: var(--text-2);
+      transition: rotate 0.25s ease;
+    }
+  }
+  &[open] summary > app-icon {
+    rotate: 180deg;
+  }
+}
+.group-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  color: var(--text-2);
+  --icon: 22px;
+}
+.group-n {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.group-items {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 24px 40px;
+  display: grid;
+  gap: 16px;
+  h3 {
+    font-size: var(--fs-body);
+    font-weight: 700;
+  }
+  p {
+    color: var(--text-2);
+    max-width: var(--measure);
+  }
+  @media (max-width: 559px) {
+    padding-left: 0;
+  }
+}
+
+// Fluxo da confirmação da solução
+.flow {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  > li:not(.flow-out) {
+    position: relative;
+  }
+}
+.flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px;
+  div {
+    display: grid;
+    gap: 2px;
+  }
+  span {
+    color: var(--text-2);
+    font-size: var(--fs-small);
+  }
+  --icon: 24px;
+  &.ok app-icon,
+  &.ok strong {
+    color: var(--success);
+  }
+  &.back app-icon,
+  &.back strong {
+    color: var(--warning);
+  }
+}
+.flow-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  font-weight: 800;
+  color: var(--text) !important;
+}
+.flow-out {
+  display: grid;
+  gap: 8px;
+  @media (min-width: 560px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+// Itens
+.r-items {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 24px 28px;
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+  &.inner {
+    margin: 0;
+    padding: 4px 16px 20px;
+  }
+}
+.r-item {
+  display: grid;
+  gap: 4px;
+  padding-left: 16px;
+  border-left: 2px solid var(--glass-border);
+  h3 {
+    font-size: var(--fs-body);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  p {
+    color: var(--text-2);
+    font-size: var(--fs-body);
+    max-width: var(--measure);
+  }
+}
+
+.r-more {
+  margin-top: 28px;
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 56px;
+    padding: 16px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    app-icon {
+      transition: transform 0.25s ease;
+    }
+  }
+  &[open] summary app-icon {
+    transform: rotate(180deg);
+  }
+}
+
+.r-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+  --icon: 18px;
+}
+
+// Reputação de exemplo (órgãos)
+.rep {
+  padding: 16px 16px;
+  font-size: var(--fs-small);
+  dl {
+    margin: 8px 0 0;
+    display: grid;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid var(--glass-border);
+  }
+  dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    --icon: 16px;
+  }
+  dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+  }
+}
+.rep-t {
+  font-weight: 600;
+  small {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--glass-border);
+    color: var(--text-2);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+}
+.rep-f {
+  margin-top: 8px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+// Fim
+.r-end {
+  display: grid;
+  gap: 16px;
+  padding-block: 24px 80px;
+}
+.emergency {
+  display: flex;
+  gap: 12px;
+  padding: 16px 16px;
+  border-radius: var(--radius);
+  @include glass.glass(card);
+  --icon: 24px;
+  app-icon {
+    color: var(--info);
+  }
+  a {
+    font-weight: 700;
+  }
+}
+// Fechamento: painel grande de vidro com a luz descendo no meio, tudo centralizado.
+.cta {
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  text-align: center;
+  padding: 44px 24px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(ellipse 40% 70% at 50% 0%, rgb(var(--beam) / 0.18), transparent 70%),
+    var(--g-film-card);
+  .btn-brand {
+    --glow-f: drop-shadow(0 10px 22px rgb(255 196 0 / 0.3));
+  }
+  p {
+    color: var(--text-2);
+  }
+  .cta-t {
+    color: var(--text);
+    font-size: var(--fs-h2);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+}

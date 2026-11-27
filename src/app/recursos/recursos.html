@@ -1,0 +1,236 @@
+<header class="r-hero">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="wrap r-crumbs"><app-crumbs here="Recursos" /></div>
+  <div class="wrap r-hero-in">
+    <span class="hero-badge" aria-hidden="true"><app-logo [word]="false" /></span>
+    <p class="chip"><span class="chip-dot"></span>Tudo o que o Zelo faz</p>
+    <h1>Por dentro <span class="grad">do Zelo</span></h1>
+    <p class="lead">
+      Cada recurso do app, explicado sem letra miúda. Os detalhes mais técnicos ficam fechados: abra só o que
+      quiser.
+    </p>
+    <ul class="hero-stats glass" aria-label="Em números">
+      <li><strong>17</strong><span>categorias, 11 sem foto</span></li>
+      <li><strong>14 dias</strong><span>para confirmar a solução</span></li>
+      <li><strong>R$ 0</strong><span>gratuito, para Android</span></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="r-nav" aria-label="Recursos">
+  <div class="wrap">
+    <div class="r-nav-box">
+      <div class="r-nav-in">
+        <span class="r-nav-ind" aria-hidden="true"></span>
+        @for (s of sections; track s.id) {
+          <a
+            [href]="'/recursos#' + s.id"
+            [attr.data-id]="s.id"
+            [class.on]="active() === s.id"
+            [attr.aria-current]="active() === s.id ? 'true' : null"
+            (click)="jump($event, s.id)"
+            ><app-icon [name]="s.icon" />{{ s.nav }}</a
+          >
+        }
+      </div>
+    </div>
+  </div>
+</nav>
+
+@for (s of sections; track s.id; let odd = $odd) {
+  <section class="rsec" [id]="s.id" [class.flip]="odd" [attr.aria-labelledby]="s.id + '-t'">
+    <div class="wrap r-grid">
+      <div class="r-art">
+        <!-- Ilustração em vidro: painéis translúcidos sobre manchas de cor -->
+        <app-glass-art class="r-glass" [name]="s.id" />
+
+        @if (s.id === 'orgaos') {
+          <!-- Exemplo da faixa de reputação, como aparece no perfil do órgão -->
+          <div class="rep glass" aria-label="Exemplo de reputação de um órgão">
+            <p class="rep-t">Resposta aos problemas <small>exemplo</small></p>
+            <dl>
+              <div><dt><app-icon name="clock" />Tempo até a primeira resposta</dt><dd>Em média 4 dias</dd></div>
+              <div><dt><app-icon name="check" />Solução dos problemas</dt><dd>9 de 12</dd></div>
+              <div><dt><app-icon name="users" />Confirmado por moradores</dt><dd>7 de 9</dd></div>
+            </dl>
+            <p class="rep-f">Últimos 12 meses. Aparece a partir de 5 registros e não é uma nota.</p>
+          </div>
+        }
+      </div>
+
+      <div class="r-body">
+        <div class="r-head">
+          <span class="chip"><app-icon [name]="s.icon" />{{ s.nav }}</span>
+          <h2 [id]="s.id + '-t'">{{ s.title }}</h2>
+          <p class="lead">{{ s.lead }}</p>
+        </div>
+
+        @if (s.facts) {
+          <ul class="facts">
+            @for (f of s.facts; track f.label) {
+              <li class="fact glass"><strong>{{ f.value }}</strong><span>{{ f.label }}</span></li>
+            }
+          </ul>
+        }
+
+        @if (s.id === 'registrar') {
+          <!-- Os dois jeitos de registrar, em abas: cada um com o seu quadro e as suas categorias -->
+          <div class="ways">
+            <div class="ways-tabs" role="tablist" aria-label="Jeitos de registrar" (keydown)="tabKey($event)">
+              <span class="ways-ind" [class.right]="mode() === 'nophoto'" aria-hidden="true"></span>
+              <button type="button" role="tab" id="tab-photo" aria-controls="pane-photo"
+                [attr.aria-selected]="mode() === 'photo'" [attr.tabindex]="mode() === 'photo' ? 0 : -1"
+                [class.on]="mode() === 'photo'" (click)="mode.set('photo')">
+                <app-icon name="camera" />Com foto <small>{{ categories.length }}</small>
+              </button>
+              <button type="button" role="tab" id="tab-nophoto" aria-controls="pane-nophoto"
+                [attr.aria-selected]="mode() === 'nophoto'" [attr.tabindex]="mode() === 'nophoto' ? 0 : -1"
+                [class.on]="mode() === 'nophoto'" (click)="mode.set('nophoto')">
+                <app-icon name="cameraOff" />Sem foto <small>{{ noPhoto.length }}</small>
+              </button>
+            </div>
+
+            <!-- Com foto: um exemplo das 5 fotos (a primeira vira capa) e a lista das categorias -->
+            <div class="ways-pane glass" role="tabpanel" id="pane-photo" aria-labelledby="tab-photo" [hidden]="mode() !== 'photo'">
+              <div class="pane-intro">
+                <div class="slots" aria-hidden="true">
+                  <span class="slot cover"><app-icon name="camera" /><b>Capa</b></span>
+                  <span class="slot">2</span>
+                  <span class="slot">3</span>
+                  <span class="slot">4</span>
+                  <span class="slot">5</span>
+                </div>
+                <p><strong>Até 5 fotos, e a primeira vira a capa.</strong> Para o que dá para mostrar: a foto conta o problema melhor do que qualquer descrição.</p>
+              </div>
+              <p class="pane-sub">{{ categories.length }} categorias</p>
+              <ul class="cat-list" aria-label="Categorias com foto">
+                @for (c of categories; track c.label) {
+                  <li><app-icon [name]="c.icon" />{{ c.label }}</li>
+                }
+              </ul>
+            </div>
+
+            <!-- Sem foto: um exemplo de como o problema aparece (título e ilustração) e a lista -->
+            <div class="ways-pane glass" role="tabpanel" id="pane-nophoto" aria-labelledby="tab-nophoto" [hidden]="mode() !== 'nophoto'">
+              <div class="pane-intro">
+                <div class="sample" aria-hidden="true">
+                  <app-glass-art class="sample-art" [art]="noPhoto[0].art" />
+                  <span class="sample-text">
+                    <b>Sem água toda noite na Vila Nova</b>
+                    <small>Falta de água · ilustração no lugar da foto</small>
+                  </span>
+                </div>
+                <p><strong>Para o que não se fotografa.</strong> O problema entra com um título, e a ilustração da categoria fica no lugar da foto.</p>
+              </div>
+              <p class="pane-sub">{{ noPhoto.length }} categorias</p>
+              <ul class="cat-list glassy" aria-label="Categorias sem foto">
+                @for (c of noPhoto; track c.slug) {
+                  <li><app-glass-art class="cat-glass" [art]="c.art" />{{ c.label }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+
+        @if (s.id === 'solucao') {
+          <!-- Como uma solução é confirmada -->
+          <ol class="flow">
+            <li class="flow-step glass">
+              <span class="flow-n">1</span>
+              <div><strong>O órgão declara a solução</strong><span>pelo próprio app, na mesa de pendências</span></div>
+            </li>
+            <li class="flow-step glass">
+              <span class="flow-n">2</span>
+              <div><strong>14 dias de votação</strong><span>os moradores votam Sim, Parcialmente ou Não</span></div>
+            </li>
+            <li class="flow-out">
+              <div class="flow-step glass ok">
+                <app-icon name="verified" />
+                <div><strong>Resolvido</strong><span>maioria de “Sim”, com pelo menos 3 votos</span></div>
+              </div>
+              <div class="flow-step glass back">
+                <app-icon name="flag" />
+                <div><strong>Reaberto</strong><span>60% de “Não”: o problema volta a esperar</span></div>
+              </div>
+            </li>
+          </ol>
+        }
+
+        @if (s.items.length) {
+          <ul class="r-items">
+            @for (it of s.items; track it.title) {
+              <li class="r-item">
+                <h3>{{ it.title }}</h3>
+                <p>{{ it.text }}</p>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (s.groups) {
+          <!-- Detalhes por assunto: cada sanfona é um bloco fechado, com título e quantidade -->
+          <div class="groups">
+            @for (g of s.groups; track g.title; let first = $first) {
+              <details class="group" appSmooth [open]="first">
+                <summary>
+                  <span class="group-icon"><app-icon [name]="g.icon" /></span>
+                  <span class="group-t">{{ g.title }}</span>
+                  <span class="group-n">{{ g.items.length }} {{ g.items.length === 1 ? 'item' : 'itens' }}</span>
+                  <app-icon name="chevron" />
+                </summary>
+                <ul class="group-items">
+                  @for (it of g.items; track it.title) {
+                    <li>
+                      <h3>{{ it.title }}</h3>
+                      <p>{{ it.text }}</p>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
+        }
+
+        @if (s.more) {
+          <details class="r-more glass" appSmooth>
+            <summary><span>{{ s.more.title }}</span><app-icon name="chevron" /></summary>
+            <ul class="r-items inner">
+              @for (it of s.more.items; track it.title) {
+                <li class="r-item">
+                  <h3>{{ it.title }}</h3>
+                  <p>{{ it.text }}</p>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+
+        @if (s.id === 'privacidade') {
+          <a class="r-link" routerLink="/privacidade">Ler a política de privacidade completa <app-icon name="arrow" /></a>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="wrap r-end" aria-labelledby="r-end-t">
+  <h2 id="r-end-t" class="sr-only">Importante</h2>
+  <aside class="emergency">
+    <app-icon name="info" />
+    <p>
+      <strong>O Zelo não é canal de emergência.</strong> Em situações de risco, ligue
+      <a href="tel:190">190</a> (Polícia), <a href="tel:192">192</a> (SAMU) ou <a href="tel:193">193</a> (Bombeiros).
+    </p>
+  </aside>
+  <div class="cta glass">
+    <p class="chip"><span class="chip-dot"></span>Gratuito · Android · em beta</p>
+    <div>
+      <p class="cta-t">Quer ver isso tudo funcionando?</p>
+      <p>Teste o beta ou ajude a construir o Zelo. Fale com a gente.</p>
+    </div>
+    <a class="btn btn-brand" routerLink="/" fragment="participar">Quero testar o Zelo</a>
+  </div>
+</section>
+
+<!-- Trilho lateral de seções (scrollspy), fixo à direita no desktop -->
+<app-side-nav [stops]="sideStops" />
