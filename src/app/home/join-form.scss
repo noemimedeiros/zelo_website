@@ -1,19 +1,21 @@
+@use '../../styles/glass' as glass;
+
 .join,
 .done {
   display: grid;
-  gap: 18px;
-  padding: 22px 18px;
+  gap: 16px;
+  padding: 24px 16px;
   @media (min-width: 768px) {
     padding: 32px;
   }
 }
 .done-title {
-  font-size: 1.3rem;
+  font-size: var(--fs-h3);
   font-weight: 700;
 }
 .field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -22,7 +24,7 @@
 label,
 legend {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: var(--fs-small);
   padding: 0;
 }
 .opt {
@@ -33,14 +35,21 @@ input:not([type='checkbox']),
 textarea {
   width: 100%;
   min-height: 48px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--panel);
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  @include glass.field;
   color: var(--text);
-  font-size: 1rem; // 16px: evita o zoom automático no celular
+  font-size: var(--fs-body); // 16px: evita o zoom automático no celular
+  transition: border-color 0.15s ease;
   &::placeholder {
     color: var(--text-2);
+  }
+  &:hover {
+    border-color: color-mix(in srgb, var(--text-2) 70%, transparent); // mais forte que a borda parada
+  }
+  &:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--r-md);
   }
   &[aria-invalid='true'] {
     border-color: var(--error);
@@ -53,7 +62,7 @@ textarea {
 .ways {
   display: grid;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 8px;
   @media (min-width: 560px) {
     grid-template-columns: 1fr 1fr;
   }
@@ -61,17 +70,24 @@ textarea {
 .way {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
-  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: var(--r-md);
+  @include glass.glass(card);
+  font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease;
+  &:hover {
+    background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  // marcado: anel firme e o visto da caixa (não depende só da cor)
   &:has(input:checked) {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+  &:has(input:focus-visible) {
+    outline: 3px solid var(--text);
+    outline-offset: 3px;
   }
 }
 input[type='checkbox'] {
@@ -83,7 +99,7 @@ input[type='checkbox'] {
 }
 .consent {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: flex-start;
   font-weight: 400;
   color: var(--text-2);
@@ -92,9 +108,28 @@ input[type='checkbox'] {
   }
 }
 .err {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
   color: var(--error);
-  font-size: 0.9rem;
-  font-weight: 550;
+  // sinal antes da mensagem: o erro não depende só do vermelho
+  &::before {
+    content: '!';
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--error);
+    color: var(--panel); // contraste nos dois temas
+    font-size: 0.75rem;
+    font-weight: 800;
+    line-height: 1;
+    translate: 0 2px;
+  }
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 .trap {
   position: absolute;
@@ -114,10 +149,10 @@ input[type='checkbox'] {
   }
 }
 .notice {
-  padding: 12px 14px;
-  border-radius: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
   border: 1px solid currentColor;
-  font-weight: 550;
+  font-weight: 600;
   &.error {
     color: var(--error);
   }

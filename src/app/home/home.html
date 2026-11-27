@@ -1,39 +1,49 @@
 <!-- 1. Abertura -->
-<section class="hero">
+<section class="hero" id="inicio">
+  <!-- Feixe de luz que desce sobre o ícone, como um poste aceso -->
+  <div class="beam" aria-hidden="true"></div>
   <div class="wrap hero-in">
     <div class="hero-text">
-      <p class="pill"><span>Gratuito</span><span>Android</span><span>Em beta</span></p>
+      <span class="hero-badge" aria-hidden="true"><app-logo [word]="false" /></span>
+      <p class="chip"><span class="chip-dot"></span>Gratuito · Android · em beta</p>
       <h1 class="hero-title">
-        <span class="line">Aquele buraco na sua rua</span>
-        <span class="line">não precisa virar paisagem.</span>
+        <span class="line">O buraco da sua rua</span>{{ ' ' }}<span class="line grad">tem solução.</span>
       </h1>
       <p class="lead hero-lead">
         Com o Zelo, você registra o problema em segundos, junta o apoio de quem mora perto e acompanha
         até resolver. Sem fila, sem protocolo perdido.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-brand" href="#participar" (click)="go($event, 'participar')">Quero testar o Zelo</a>
-        <a class="btn btn-ghost" href="#como-funciona" (click)="go($event, 'como-funciona')">Ver como funciona</a>
+        <a class="btn btn-brand" href="#participar" (click)="go($event, 'participar')"><span class="long">Quero testar o Zelo</span><span class="short">Testar o Zelo</span></a>
+        <a class="btn btn-ghost" href="#como-funciona" (click)="go($event, 'como-funciona')"><span class="long">Ver como funciona</span><span class="short">Como funciona</span></a>
       </div>
+      <ul class="hero-stats glass" aria-label="Em números">
+        <li><strong>R$ 0</strong><span>para baixar e usar</span></li>
+        <li><strong>3 passos</strong><span>registre, apoie e acompanhe</span></li>
+        <li><strong>14 dias</strong><span>para os moradores confirmarem</span></li>
+      </ul>
     </div>
 
     <div class="hero-visual">
-      <div class="hero-phone"><app-phone only="feed" /></div>
-      <div class="float f1 glass"><app-icon name="up" [weight]="2.4" /> <span>+1 apoio</span></div>
-      <div class="float f2 glass"><span class="ok"><app-icon name="chat" /></span> <span>Órgão respondeu</span></div>
-      <div class="float f3 glass"><span class="ok"><app-icon name="verified" /></span> <span>Resolvido</span></div>
+      <div class="horizon" aria-hidden="true"></div>
+      <div class="hero-phone"><app-phone only="feed" [eager]="true" /></div>
+      <div class="float f1 glass-toast"><app-icon name="up" [weight]="2.4" /> <span>+1 apoio</span></div>
+      <div class="float f2 glass-toast"><span class="ok"><app-icon name="chat" /></span> <span>Órgão respondeu</span></div>
+      <div class="float f3 glass-toast"><span class="ok"><app-icon name="verified" /></span> <span>Resolvido</span></div>
     </div>
   </div>
   <a class="scroll-hint" href="#dor" (click)="go($event, 'dor')" aria-label="Rolar para a próxima seção">
-    <app-icon name="chevron" />
+    <app-icon name="chevron" /><app-icon name="chevron" /><app-icon name="chevron" />
   </a>
 </section>
 
 <!-- 2. A dor de sempre, virando solução ao rolar -->
 <section class="section pain" id="dor">
   <div class="wrap">
-    <p class="eyebrow">Você conhece essa história</p>
-    <h2 class="section-title">Reclamar sozinho cansa. <span class="muted">E quase nunca dá em nada.</span></h2>
+    <div class="sec-head">
+      <p class="chip"><app-icon name="comment" />Você conhece essa história</p>
+      <h2 class="section-title">Reclamar sozinho cansa. <span class="grad">E quase nunca dá em nada.</span></h2>
+    </div>
     <ul class="pain-list">
       @for (p of pains; track p.before) {
         <li class="pain-card glass">
@@ -51,16 +61,23 @@
 </section>
 
 <!-- 3. Como funciona: o celular fica e as telas mudam -->
-<section class="how" id="como-funciona" aria-labelledby="how-title">
+<section class="how" id="como-funciona" data-spy="como-funciona" aria-labelledby="how-title">
   <div class="how-pin">
     <div class="wrap how-in">
-      <div class="how-head">
-        <p class="eyebrow">Como funciona</p>
-        <h2 class="section-title" id="how-title">Três passos. Nenhum formulário chato.</h2>
+      <div class="how-head sec-head">
+        <p class="chip"><app-icon name="list" />Como funciona</p>
+        <h2 class="section-title" id="how-title">Três passos. <span class="grad">Nenhum formulário chato.</span></h2>
       </div>
 
       <div class="how-stage">
-        <div class="how-phone"><app-phone /></div>
+        <div class="how-phone">
+          <app-phone [screens]="['report', 'reportNoPhoto', 'supported', 'vote']" />
+          <!-- Etiqueta presa ao celular no passo 1: diz qual dos dois jeitos de registrar está na tela -->
+          <div class="mode-tag glass-toast" aria-hidden="true">
+            <span class="mt mt-photo"><app-icon name="camera" />Com foto</span>
+            <span class="mt mt-nophoto"><app-icon name="cameraOff" />Sem foto</span>
+          </div>
+        </div>
 
         <ol class="steps">
           @for (s of steps; track s.title; let i = $index) {
@@ -68,6 +85,14 @@
               <span class="step-num">{{ i + 1 }}</span>
               <h3>{{ s.title }}</h3>
               <p>{{ s.text }}</p>
+              @if (i === 0) {
+                <!-- Os dois jeitos de registrar, como o seletor do app; acompanha a tela do celular -->
+                <div class="mode" role="group" aria-label="Dois jeitos de registrar">
+                  <span class="mode-ind" aria-hidden="true"></span>
+                  <span class="mode-o o-photo"><app-icon name="camera" />Com foto</span>
+                  <span class="mode-o o-nophoto"><app-icon name="cameraOff" />Sem foto</span>
+                </div>
+              }
             </li>
           }
         </ol>
@@ -80,55 +105,109 @@
   </div>
 </section>
 
-<!-- 4. Simples por fora -->
-<section class="section simple">
+<!-- 4. Simples por fora: cada cartão mostra, em movimento, o que promete -->
+<section class="section simple" id="simples" data-spy="como-funciona" aria-labelledby="simple-t">
   <div class="wrap">
-    <p class="eyebrow">Feito para qualquer pessoa</p>
-    <h2 class="section-title">Se você sabe tirar uma foto, sabe usar o Zelo.</h2>
+    <div class="sec-head">
+      <p class="chip"><app-icon name="access" />Feito para qualquer pessoa</p>
+      <h2 class="section-title" id="simple-t">Se você sabe tirar uma foto, <span class="grad">sabe usar o Zelo.</span></h2>
+    </div>
     <ul class="perks">
-      @for (k of perks; track k.title) {
-        <li class="perk glass">
-          <span class="perk-icon"><app-icon [name]="k.icon" /></span>
-          <h3>{{ k.title }}</h3>
-          <p>{{ k.text }}</p>
-        </li>
-      }
+      <li class="perk glass" data-perk="free">
+        <div class="viz" aria-hidden="true">
+          <ul class="bill">
+            <li><span>Baixar</span><b>R$ 0</b></li>
+            <li><span>Registrar</span><b>R$ 0</b></li>
+            <li><span>Apoiar</span><b>R$ 0</b></li>
+            <li><span>Acompanhar</span><b>R$ 0</b></li>
+          </ul>
+          <p class="bill-total"><span>Total</span><b>R$ 0</b></p>
+        </div>
+        <h3>Gratuito</h3>
+        <p>Baixar e usar não custa nada, nem agora nem depois.</p>
+      </li>
+      <li class="perk glass" data-perk="taps">
+        <div class="viz" aria-hidden="true">
+          <ol class="taps">
+            <li><app-icon name="camera" /><span>O que é</span></li>
+            <li><app-icon name="pin" /><span>Onde fica</span></li>
+            <li><app-icon name="arrow" /><span>Enviar</span></li>
+          </ol>
+          <span class="sent"><app-icon name="check" />Enviado</span>
+        </div>
+        <h3>Poucos toques</h3>
+        <p>Com foto ou sem: diga o que é e onde fica. Sem protocolo, sem fila de atendimento.</p>
+      </li>
+      <li class="perk glass" data-perk="review">
+        <div class="viz" aria-hidden="true">
+          <div class="mini">
+            <span class="mini-thumb"></span>
+            <span class="mini-lines"><i></i><i></i></span>
+            <span class="status">
+              <span class="st st-wait"><app-icon name="clock" />Em análise</span>
+              <span class="st st-ok"><app-icon name="verified" />Publicado</span>
+            </span>
+            <span class="scan"></span>
+          </div>
+        </div>
+        <h3>Revisado antes de aparecer</h3>
+        <p>Todo registro passa por moderação antes de ficar público.</p>
+      </li>
+      <li class="perk glass" data-perk="private">
+        <div class="viz" aria-hidden="true">
+          <ul class="fields">
+            <li><app-icon name="check" />Foto</li>
+            <li><app-icon name="check" />Local</li>
+            <li><app-icon name="check" />Descrição</li>
+            <li class="name"><app-icon name="eyeOff" /><span class="val">Ana Souza</span><span class="bar"></span></li>
+          </ul>
+        </div>
+        <h3>Seu nome não aparece</h3>
+        <p>O público vê a foto, a descrição e o local. Nunca seu nome, CPF ou e-mail.</p>
+      </li>
     </ul>
+  </div>
+</section>
 
-    <div class="scenes-clip">
-      <div class="scenes">
-        @for (sc of scenes; track sc.name) {
-          <figure class="scene-card">
-            <app-scene [name]="sc.name" />
-            <figcaption>{{ sc.caption }}</figcaption>
-          </figure>
-        }
+<!-- 5. Gratuito: o zero entra girando, um brilho passa pelo vidro e cada ação aparece de graça -->
+<section class="free" id="gratuito" data-spy="como-funciona" aria-labelledby="free-title">
+  <div class="wrap">
+    <div class="free-in glass">
+      <span class="shine" aria-hidden="true"></span>
+      <p class="free-big" aria-hidden="true">
+        <span class="cur">R$</span>
+        <span class="zero">0</span>
+      </p>
+      <div class="free-text">
+        <h2 class="section-title" id="free-title">
+          <span class="w">O</span>{{ ' ' }}<span class="w">Zelo</span>{{ ' ' }}<span class="w">é</span>{{ ' ' }}<span class="w">gratuito.</span>
+        </h2>
+        <p class="lead">Tudo sem pagar nada. Cuidar da cidade não deveria ter preço.</p>
+        <ul class="free-list" aria-label="O que é gratuito">
+          <li><app-icon name="check" />Baixar</li>
+          <li><app-icon name="check" />Registrar</li>
+          <li><app-icon name="check" />Apoiar</li>
+          <li><app-icon name="check" />Acompanhar</li>
+        </ul>
+        <!-- Ação logo depois da informação que mais ajuda a decidir: o preço -->
+        <a class="btn btn-brand free-cta" href="#participar" (click)="go($event, 'participar')">Quero testar o Zelo</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5. Gratuito -->
-<section class="free" aria-labelledby="free-title">
-  <div class="wrap free-in">
-    <p class="free-big" aria-hidden="true"><span class="cur">R$</span><span class="zero">0</span></p>
-    <div>
-      <h2 class="section-title" id="free-title">O Zelo é gratuito.</h2>
-      <p class="lead">Baixar, registrar, apoiar e acompanhar: tudo sem pagar nada. Cuidar da cidade não deveria ter preço.</p>
-    </div>
-  </div>
-</section>
-
 <!-- 6. Detalhes para quem quer saber mais -->
-<section class="section details" id="detalhes">
+<section class="section details" id="detalhes" data-spy="detalhes">
   <div class="wrap narrow">
-    <p class="eyebrow">Para quem gosta de detalhes</p>
-    <h2 class="section-title">Quer saber como funciona por dentro?</h2>
-    <p class="lead">Abra só o que interessar.</p>
+    <div class="sec-head">
+      <p class="chip"><app-icon name="help" />Para quem gosta de detalhes</p>
+      <h2 class="section-title">Quer saber como funciona <span class="grad">por dentro?</span></h2>
+      <p class="lead">Abra só o que interessar.</p>
+    </div>
 
     <div class="faq">
       @for (q of faq; track q.q) {
-        <details class="glass">
+        <details class="glass" appSmooth>
           <summary><span>{{ q.q }}</span><app-icon name="chevron" /></summary>
           <div class="answer">
             @for (a of q.a; track a) { <p>{{ a }}</p> }
@@ -139,6 +218,7 @@
     <p class="more">
       Tudo isso, por extenso, na <a routerLink="/privacidade">política de privacidade e termos de uso</a>.
     </p>
+    <a class="btn btn-ghost all" routerLink="/recursos">Ver todos os recursos <app-icon name="arrow" /></a>
 
     <aside class="emergency" aria-label="Aviso">
       <app-icon name="info" />
@@ -151,11 +231,11 @@
 </section>
 
 <!-- 7. Participar -->
-<section class="section join-sec" id="participar">
+<section class="section join-sec" id="participar" data-spy="participar">
   <div class="wrap join-in">
     <div class="join-text">
-      <p class="eyebrow">Participe</p>
-      <h2 class="section-title">Ajude a construir o Zelo.</h2>
+      <p class="chip"><app-icon name="users" />Participe</p>
+      <h2 class="section-title">Ajude a construir <span class="grad">o Zelo.</span></h2>
       <p class="lead">
         O app está em beta, e quem mora na cidade sabe melhor do que ninguém o que falta nela. Queremos ouvir você.
       </p>
@@ -168,3 +248,6 @@
     <app-join-form />
   </div>
 </section>
+
+<!-- Trilho lateral de seções (scrollspy), fixo à direita no desktop -->
+<app-side-nav [stops]="sideStops" [jump]="sideJump" />

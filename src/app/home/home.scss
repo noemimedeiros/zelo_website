@@ -1,3 +1,5 @@
+@use '../../styles/glass' as glass;
+
 // Mobile primeiro: tudo começa em uma coluna e abre a partir de 768px.
 :host {
   display: block;
@@ -20,150 +22,249 @@ section[id] {
   --icon: 16px;
 }
 
-// 1. Abertura
+// 1. Abertura: centralizada, com o feixe de luz de cima e o celular subindo do horizonte.
 .hero {
   position: relative;
-  min-height: 100svh;
-  padding: 104px 0 72px;
-  display: flex;
-  align-items: center;
+  padding: 104px 0 40px;
   overflow: hidden;
+  text-align: center;
 }
 .hero-in {
+  position: relative;
   display: grid;
-  gap: 48px;
-  align-items: center;
-  @media (min-width: 900px) {
-    grid-template-columns: 1.15fr 1fr;
-  }
+  gap: 40px;
+  justify-items: center;
 }
 .hero-text {
   display: grid;
-  gap: 20px;
-  justify-items: start;
-}
-.pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  span {
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
-    font-size: 0.85rem;
-    font-weight: 650;
-  }
+  gap: 16px;
+  justify-items: center;
+  max-width: 1040px;
 }
 .hero-title {
-  font-size: clamp(2.25rem, 9.5vw, 4.25rem);
+  font-size: var(--fs-display);
   font-weight: 800;
   letter-spacing: -0.035em;
   .line {
     display: block;
   }
-  .line + .line {
-    color: var(--text-2);
-  }
 }
 .hero-lead {
-  max-width: 34em;
+  max-width: 36em;
+}
+// Rótulos curtos dos botões só no celular (lado a lado, os longos não cabem).
+.hero-cta .short {
+  display: none;
+}
+// Celular: textos menores, botões lado a lado e o celular subindo para a primeira tela.
+// A barra de números desce para depois do celular (o bloco de texto "se desfaz" no grid
+// da abertura para poder reordenar).
+@media (max-width: 559px) {
+  .hero {
+    padding-top: 80px;
+  }
+  .hero .hero-in {
+    gap: 12px;
+  }
+  .hero .hero-cta {
+    justify-content: stretch;
+    width: 100%;
+  }
+  .hero .hero-text {
+    display: contents;
+  }
+  .hero .hero-badge {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 4px;
+    --logo-size: 36px;
+  }
+  .hero .hero-text > .chip {
+    padding: 8px 16px;
+    font-size: var(--fs-small);
+    gap: 8px;
+  }
+  .hero .hero-title {
+    margin-top: 16px; // respiro entre o selo e o texto
+    font-size: clamp(1.875rem, 8.6vw, 2.375rem);
+  }
+  .hero .hero-lead {
+    font-size: var(--fs-small);
+    line-height: 1.5;
+  }
+  .hero .hero-cta {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 16px; // respiro entre o texto e os botões
+    .btn {
+      flex: 1 1 0;
+      max-width: none;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: var(--fs-small);
+    }
+    .long {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
+  }
+  .hero .hero-visual {
+    order: 1;
+    margin-top: 40px; // folga entre os botões e o celular
+  }
+  .hero .hero-text .hero-stats {
+    order: 2;
+    margin-top: 16px;
+  }
+}
+// Botões, números e celular com a mesma distância entre si (40 px, o vão da abertura).
+.hero-text .hero-stats {
+  margin-top: 24px;
 }
 .hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   .btn {
     flex: 1 1 200px;
+    max-width: 260px;
   }
-  @media (min-width: 560px) {
-    .btn {
-      flex: 0 0 auto;
-    }
+  // a ação principal ganha um brilho embaixo, como nas referências
+  .btn-brand {
+    --glow-f: drop-shadow(0 10px 22px rgb(255 196 0 / 0.3));
   }
 }
 .hero-visual {
   position: relative;
   justify-self: center;
-  --phone-w: min(250px, 66vw);
+  --phone-w: min(260px, 66vw);
   @media (min-width: 900px) {
-    --phone-w: 290px;
+    --phone-w: 300px;
   }
+}
+// Horizonte de luz atrás do celular: um arco largo que acende no alto.
+.horizon {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: min(1400px, 260vw);
+  aspect-ratio: 3 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  border-top: 1px solid rgb(var(--beam) / 0.55);
+  background: radial-gradient(ellipse 50% 40% at 50% 0%, rgb(var(--beam) / 0.16), transparent 70%);
+  box-shadow: 0 -18px 50px -24px rgb(var(--beam) / 0.6);
+  pointer-events: none;
+}
+// No claro, o horizonte é uma depressão: a sombra cai da borda para dentro, não para cima.
+@mixin horizon-light {
+  background: radial-gradient(ellipse 60% 45% at 50% 100%, rgb(255 255 255 / 0.35), transparent 70%);
+  box-shadow:
+    inset 0 22px 36px -18px rgb(var(--beam) / 0.45),
+    inset 0 2px 4px -1px rgb(var(--beam) / 0.35);
+}
+:host-context([data-theme='light']) .horizon {
+  @include horizon-light;
+}
+@media (prefers-color-scheme: light) {
+  :host-context(:root:not([data-theme='dark'])) .horizon {
+    @include horizon-light;
+  }
+}
+.hero-phone {
+  position: relative;
 }
 .float {
   position: absolute;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 14px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 650;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 600;
   white-space: nowrap;
-  background: var(--panel);
   --icon: 18px;
 }
 .f1 {
-  top: 22%;
-  left: -14%;
+  top: 18%;
+  left: -38%;
 }
 .f2 {
-  top: 50%;
-  right: -18%;
+  top: 46%;
+  right: -44%;
 }
 .f3 {
-  bottom: 12%;
-  left: -10%;
+  bottom: 16%;
+  left: -34%;
 }
-@media (max-width: 420px) {
-  .f1 { left: -6%; }
-  .f2 { right: -8%; }
-  .f3 { left: -4%; }
+@media (max-width: 560px) {
+  .f1 { left: -8%; }
+  .f2 { right: -10%; }
+  .f3 { left: -6%; }
 }
+// Três setas em sequência, chamando para rolar.
 .scroll-hint {
   position: absolute;
   left: 50%;
-  bottom: 16px;
-  margin-left: -22px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--text-2);
-  @media (max-height: 700px) {
+  top: calc(100svh - 64px); // no fim da primeira tela
+  // só quando sobra espaço abaixo dos números (telas altas)
+  @media (max-height: 900px) {
     display: none;
+  }
+  translate: -50% 0;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  color: var(--text);
+  --icon: 18px;
+  app-icon {
+    margin-top: -8px;
+    animation: hint 1.6s ease-in-out infinite;
+  }
+  app-icon:nth-child(2) { animation-delay: 0.2s; }
+  app-icon:nth-child(3) { animation-delay: 0.4s; }
+  @media (max-width: 899px) {
+    display: none;
+  }
+}
+@keyframes hint {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint app-icon {
+    animation: none;
+    opacity: 0.6;
   }
 }
 
 // 2. A dor de sempre
-.pain {
-  .section-title {
-    margin: 10px 0 32px;
-    max-width: 18em;
-  }
-}
 .pain-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   @media (min-width: 768px) {
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
+    gap: 16px;
   }
 }
 .pain-card {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   padding: 20px;
 }
 .quote {
   position: relative;
   display: inline;
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   font-style: italic;
   color: var(--text-2);
 }
@@ -181,8 +282,8 @@ section[id] {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  font-size: 1.15rem;
-  font-weight: 650;
+  font-size: var(--fs-lead);
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -221,15 +322,15 @@ section[id] {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
   max-width: 460px;
 }
 .step {
   padding: 20px;
   h3 {
-    font-size: 1.3rem;
-    margin: 10px 0 6px;
+    font-size: var(--fs-h3);
+    margin: 8px 0 8px;
   }
   p {
     color: var(--text-2);
@@ -241,8 +342,8 @@ section[id] {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  font-weight: 750;
+  @include glass.glass(card);
+  font-weight: 800;
 }
 .dots {
   display: none;
@@ -258,8 +359,16 @@ section[id] {
   .how-in {
     gap: 16px;
   }
+  // no trecho fixo, o título não leva o fio de luz nem a margem: tudo cabe numa tela
+  .how-head {
+    margin: 0;
+    gap: 8px;
+    &::before {
+      display: none;
+    }
+  }
   .how-head .section-title {
-    font-size: clamp(1.5rem, 5.5vw, 3rem);
+    font-size: clamp(1.5rem, 5.5vw, 3rem); // compacto: o trecho fixo precisa caber numa tela de celular;
   }
   .how-stage {
     gap: 12px;
@@ -267,7 +376,7 @@ section[id] {
   }
   // folga acima e abaixo do celular, para ele não colar no título nem no texto do passo
   .how-phone {
-    margin-block: 14px;
+    margin-block: 8px;
   }
   @media (max-height: 720px) and (max-width: 899px) {
     .how-pin {
@@ -277,13 +386,13 @@ section[id] {
       display: none;
     }
     .how-head .section-title {
-      font-size: 1.4rem;
+      font-size: var(--fs-h3);
     }
     .how-stage {
       --phone-w: 17svh;
     }
     .step p {
-      font-size: 0.92rem;
+      font-size: var(--fs-small);
     }
   }
   .steps {
@@ -291,13 +400,13 @@ section[id] {
   }
   .step {
     grid-area: 1 / 1;
-    padding: 16px 18px;
+    padding: 12px 16px 16px;
     h3 {
-      font-size: 1.15rem;
-      margin-top: 6px;
+      font-size: var(--fs-lead);
+      margin: 8px 0 4px;
     }
     p {
-      font-size: 0.98rem;
+      font-size: var(--fs-small);
     }
   }
   .dots {
@@ -307,7 +416,7 @@ section[id] {
   .step-dot {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
+    border-radius: var(--r-pill);
     border: 1.5px solid var(--text-2);
     transition:
       width 0.3s ease,
@@ -318,44 +427,66 @@ section[id] {
       background: var(--brand); // marca do item selecionado
     }
   }
+  // Desktop: duas colunas de mesma altura, centradas na tela. À esquerda o título, o
+  // passo e os pontos, alinhados pela mesma margem; à direita o celular, centrado na
+  // altura do bloco. Nada encosta na borda de baixo.
   @media (min-width: 900px) {
+    .how-pin {
+      padding: 66px 0 0; // da base das pílulas do cabeçalho até o pé da tela
+    }
     .how-in {
-      gap: 28px;
+      --phone-w: min(300px, calc((100svh - 160px) * 9 / 19));
+      grid-template-columns: minmax(0, 1fr) var(--phone-w);
+      // sobra em cima e embaixo do texto, ao lado do celular: 44% e 56%, o mesmo centro óptico
+      grid-template-rows: 0.88fr auto auto auto 1.12fr;
+      column-gap: clamp(48px, 7vw, 112px);
+      row-gap: 28px;
+      align-content: center;
+      max-width: 1080px;
+      // centro óptico (como nas paradas da rolagem): a sobra fica 44% em cima e 56% embaixo,
+      // então o bloco sobe 6% da sobra em relação ao centro em pixels
+      translate: 0 calc(-0.06 * (100svh - 66px - var(--phone-w) * 19 / 9));
+    }
+    .how-head {
+      grid-area: 2 / 1;
+      justify-items: start;
+      text-align: left;
+      margin: 0;
+      &::before {
+        display: none;
+      }
+      .section-title {
+        font-size: var(--fs-h2);
+      }
     }
     .how-stage {
-      --phone-w: min(280px, 27svh);
-      --phone-gap: 32px;
-      display: block;
-      height: calc(var(--phone-w) * 19 / 9 + var(--phone-gap) * 2);
-      .how-phone {
-        position: absolute;
-        top: var(--phone-gap);
-        left: 62%;
-        margin: 0;
+      display: contents;
+      --phone-w: inherit;
+    }
+    .how-phone {
+      grid-area: 1 / 2 / 6 / 3;
+      align-self: center;
+      margin: 0;
+    }
+    .steps {
+      grid-area: 3 / 1;
+      max-width: 520px;
+    }
+    .step {
+      // os três passos têm a altura do maior; o conteúdo fica no meio, sem sobra só embaixo
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      padding: 28px;
+      h3 {
+        font-size: var(--fs-h3);
       }
-      .steps {
-        position: absolute;
-        top: 50%;
-        left: 0;
-        width: 44%;
-        max-width: none;
-        translate: 0 -50%;
+      p {
+        font-size: var(--fs-lead);
       }
-      .step {
-        padding: 28px;
-        h3 {
-          font-size: 1.6rem;
-        }
-        p {
-          font-size: 1.1rem;
-        }
-      }
-      .dots {
-        position: absolute;
-        left: 50%;
-        bottom: 0;
-        translate: -50% 0;
-      }
+    }
+    .dots {
+      grid-area: 4 / 1;
     }
   }
 }
@@ -367,116 +498,370 @@ section[id] {
   }
 }
 
-// 4. Simples por fora
-.simple .section-title {
-  margin: 10px 0 32px;
-  max-width: 16em;
+// Passo 1: seletor "Com foto / Sem foto", como o do app. A pílula clara marca o jeito que
+// está no celular; a troca vem do JS (classe .no-photo no trecho), a animação é do CSS.
+.mode {
+  position: relative;
+  justify-self: stretch;
+  max-width: 360px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--seg-track);
+  box-shadow: var(--seg-track-shadow);
+  --icon: 18px;
 }
+.mode-ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-pill);
+  background: var(--seg-fill);
+  box-shadow: var(--seg-shadow);
+  transition: translate 0.35s var(--ease-out);
+}
+.mode-o {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-2);
+  transition: color 0.25s ease;
+}
+.o-photo,
+.how.no-photo .o-nophoto {
+  color: var(--btn-text);
+}
+.how.no-photo {
+  .o-photo {
+    color: var(--text-2);
+  }
+  .mode-ind {
+    translate: 100% 0;
+  }
+}
+// Etiqueta presa ao celular, só com a animação (sem ela, o seletor do cartão basta).
+.how-phone {
+  position: relative;
+}
+.mode-tag {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  top: 16%;
+  left: calc(100% - 40px); // à direita do celular, sobrando um pouco sobre a borda
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  --icon: 18px;
+  // telas mais estreitas: sem espaço à direita, fica centrada embaixo do celular
+  @media (max-width: 1199px) {
+    top: auto;
+    bottom: -8px;
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+.how.motion .mode-tag {
+  display: grid;
+}
+// No celular, o trecho fixo precisa caber numa tela: a etiqueta do celular faz o papel do
+// seletor, que some do cartão.
+@media (max-width: 899px) {
+  .how.motion .mode {
+    display: none;
+  }
+}
+.mt {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: opacity 0.25s ease;
+}
+.mt-nophoto,
+.how.no-photo .mt-photo {
+  opacity: 0;
+}
+.how.no-photo .mt-nophoto {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-ind,
+  .mode-o,
+  .mt {
+    transition: none;
+  }
+}
+
+// 4. Simples por fora: quatro cartões, cada um com uma cena curta do que promete.
 .perks {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   @media (min-width: 640px) {
     grid-template-columns: 1fr 1fr;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 1100px) {
     grid-template-columns: repeat(4, 1fr);
   }
 }
 .perk {
-  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 12px 24px;
   h3 {
-    font-size: 1.15rem;
-    margin: 14px 0 6px;
+    margin: 12px 12px 0;
+    font-size: var(--fs-lead);
   }
   p {
+    margin-inline: 12px;
     color: var(--text-2);
+    font-size: var(--fs-small);
   }
 }
-.perk-icon {
-  display: inline-grid;
+// Palco da cena: um recorte mais escuro dentro do vidro, sempre da mesma altura.
+.viz {
+  position: relative;
+  display: grid;
   place-items: center;
+  align-content: center;
+  gap: 8px;
+  height: 184px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--bg-3) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  font-size: var(--fs-small);
+  --icon: 16px;
+}
+// Gratuito: a conta de tudo, que fecha em zero.
+.bill {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  li {
+    display: flex;
+    justify-content: space-between;
+  }
+  span {
+    color: var(--text-2);
+  }
+  b {
+    font-weight: 600;
+  }
+}
+.bill-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  margin-top: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--glass-border);
+  font-weight: 700;
+  b {
+    display: inline-block;
+    font-size: var(--fs-lead);
+    font-weight: 800;
+  }
+}
+// Poucos toques: três etapas que acendem em sequência.
+.taps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    font-weight: 600;
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease;
+  }
+  &.idle li:not(.on) {
+    opacity: 0.4;
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+  }
+}
+.sent {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  --icon: 14px;
+}
+// Revisado: o registro passa pela leitura e vira "Publicado".
+.mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.mini-thumb {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
-  --icon: 22px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(135deg, rgb(var(--beam) / 0.45), rgb(var(--beam) / 0.12));
 }
-.scenes-clip {
-  margin-top: 56px;
-  margin-inline: calc(var(--gutter) * -1);
-  @media (min-width: 900px) {
-    margin-inline: 0;
-  }
-}
-.scenes {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  // folga em cima e embaixo: as ilustrações passam um pouco da própria caixa
-  padding-block: 14px 8px;
-  padding-inline: var(--gutter);
-  @media (min-width: 900px) {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    overflow: visible;
-    padding-inline: 0;
-  }
-}
-.scene-card {
-  flex: 0 0 min(78vw, 300px);
-  scroll-snap-align: center;
-  margin: 0;
+.mini-lines {
   display: grid;
-  gap: 10px;
-  figcaption {
-    font-weight: 600;
-    color: var(--text-2);
-    text-align: center;
+  align-content: center;
+  gap: 8px;
+  i {
+    display: block;
+    height: 8px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+    &:last-child {
+      width: 60%;
+    }
   }
 }
-// com animação, a faixa anda sozinha ao rolar (sem rolagem lateral manual)
-:host(.motion-on) .scenes {
-  @media (max-width: 899px) {
-    overflow: visible;
-    scroll-snap-type: none;
-  }
+.status {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 24px;
 }
-:host(.motion-on) .scenes-clip {
-  @media (max-width: 899px) {
-    overflow: hidden;
+.st {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.st-wait {
+  color: var(--text-2);
+  opacity: 0; // estado final: já publicado
+}
+.st-ok {
+  color: var(--success);
+}
+.scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(90deg, transparent, rgb(var(--beam) / 0.4), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+// Seu nome não aparece: o que o público vê, e o nome apagado.
+.fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  font-weight: 600;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+  }
+  app-icon {
+    display: inline-block;
+    color: var(--success);
+  }
+  .name {
+    position: relative;
+    app-icon {
+      color: var(--text-2);
+    }
+  }
+  .val {
+    filter: blur(6px);
+    opacity: 0.45;
+  }
+  .bar {
+    position: absolute;
+    left: 24px;
+    top: 50%;
+    width: 84px;
+    height: 10px;
+    translate: 0 -50%;
+    border-radius: 4px;
+    background: var(--text-2);
+    transform-origin: left center;
   }
 }
 
 // 5. Gratuito
+// Gratuito: um painel grande de vidro, com a luz descendo no meio.
 .free {
-  padding-block: 64px;
-  border-block: 1px solid var(--glass-border);
-  background: linear-gradient(135deg, var(--glass-shine), transparent 50%), var(--glass);
-  overflow: hidden;
+  padding-block: 40px;
 }
 .free-in {
   display: grid;
   gap: 12px;
   align-items: center;
+  overflow: hidden;
+  padding: 36px 24px;
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(ellipse 40% 70% at 50% 0%, rgb(var(--beam) / 0.18), transparent 70%),
+    var(--g-film-card);
+  @media (min-width: 768px) {
+    padding: 56px 64px;
+  }
   @media (min-width: 768px) {
     grid-template-columns: auto 1fr;
     gap: 48px;
   }
   .lead {
-    margin-top: 10px;
+    margin-top: 8px;
     max-width: 30em;
   }
+}
+.free-cta {
+  margin-top: 24px;
+  --glow-f: drop-shadow(0 10px 22px rgb(255 196 0 / 0.3));
 }
 .free-big {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  font-weight: 850;
+  gap: 8px;
+  font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.05em;
   .cur {
@@ -485,8 +870,50 @@ section[id] {
     color: var(--text-2);
   }
   .zero {
+    position: relative;
     display: inline-block;
     font-size: clamp(6rem, 30vw, 11rem);
+  }
+}
+// Brilho que atravessa o painel de vidro (só com animação; parado, fica escondido).
+.shine {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 22%;
+  z-index: 1;
+  rotate: 14deg;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.09), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.free-text {
+  .w {
+    display: inline-block;
+  }
+}
+.free-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 8px;
+    border-radius: var(--r-pill);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    box-shadow: inset 0 0 0 1px var(--glass-border);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    --icon: 16px;
+  }
+  app-icon {
+    color: var(--success);
   }
 }
 
@@ -494,32 +921,13 @@ section[id] {
 .narrow {
   max-width: 760px;
 }
-.details {
-  .section-title {
-    margin: 10px 0 8px;
-  }
-}
 .faq {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin-top: 28px;
 }
 details {
   overflow: hidden;
-  &::details-content {
-    block-size: 0;
-    transition:
-      block-size 0.3s ease,
-      content-visibility 0.3s allow-discrete;
-  }
-  &[open]::details-content {
-    block-size: auto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::details-content {
-      transition: none;
-    }
-  }
 }
 :host {
   interpolate-size: allow-keywords;
@@ -530,9 +938,9 @@ summary {
   justify-content: space-between;
   gap: 12px;
   min-height: 56px;
-  padding: 14px 18px;
-  font-weight: 650;
-  font-size: 1.05rem;
+  padding: 16px 16px;
+  font-weight: 600;
+  font-size: var(--fs-body);
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker {
@@ -547,12 +955,15 @@ summary {
 }
 .answer {
   display: grid;
-  gap: 10px;
-  padding: 0 18px 18px;
+  gap: 8px;
+  padding: 0 16px 16px;
   color: var(--text-2);
+  p {
+    max-width: var(--measure);
+  }
 }
 .more {
-  margin-top: 18px;
+  margin-top: 16px;
   color: var(--text-2);
   a {
     color: var(--text);
@@ -560,13 +971,17 @@ summary {
     text-underline-offset: 3px;
   }
 }
+.all {
+  margin-top: 20px;
+  --icon: 18px;
+}
 .emergency {
   display: flex;
   gap: 12px;
   margin-top: 32px;
-  padding: 16px 18px;
+  padding: 16px 16px;
   border-radius: var(--radius);
-  border: 1px solid var(--info);
+  @include glass.glass(card);
   color: var(--text);
   --icon: 24px;
   app-icon {
@@ -589,7 +1004,7 @@ summary {
 }
 .join-text {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   @media (min-width: 900px) {
     position: sticky;
     top: 100px;
@@ -600,7 +1015,7 @@ summary {
   margin: 8px 0 0;
   padding: 0;
   display: grid;
-  gap: 14px;
+  gap: 16px;
   li {
     display: flex;
     gap: 12px;
@@ -613,5 +1028,17 @@ summary {
   app-icon {
     margin-top: 2px;
     color: var(--text);
+  }
+}
+
+// Desktop: cada seção em que a rolagem para ocupa pelo menos uma tela, com o conteúdo no
+// meio. Assim, na parada, não aparecem pedaços cortados da seção de cima ou de baixo.
+@media (min-width: 900px) {
+  .pain,
+  .simple,
+  .free {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
   }
 }

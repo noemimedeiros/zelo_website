@@ -8,19 +8,34 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../shared/icon';
+import { SmoothDetails } from '../shared/smooth-details';
+import { Logo } from '../shared/logo';
 import { Phone } from '../shared/phone';
-import { Scene, SceneName } from '../shared/scene';
 import { JoinForm } from './join-form';
-import { setupHomeMotion } from './home.motion';
+import { SideNav, SideStop } from '../shared/side-nav';
+import { scrollToSection, setupHomeMotion } from './home.motion';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, Phone, Scene, JoinForm],
+  imports: [RouterLink, Icon, Logo, Phone, JoinForm, SmoothDetails, SideNav],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class Home {
+  /** Paradas do trilho lateral de seções. */
+  protected readonly sideStops: SideStop[] = [
+    { id: 'inicio', label: 'Início' },
+    { id: 'dor', label: 'O problema' },
+    { id: 'como-funciona', label: 'Como funciona' },
+    { id: 'simples', label: 'Para qualquer pessoa' },
+    { id: 'gratuito', label: 'Gratuito' },
+    { id: 'detalhes', label: 'Dúvidas' },
+    { id: 'participar', label: 'Participar' },
+  ];
+  /** Na inicial, o trilho leva às seções pelo mesmo deslize da rolagem por seção. */
+  protected readonly sideJump = scrollToSection;
+
   protected readonly pains = [
     {
       before: 'Já reclamei e ninguém respondeu.',
@@ -43,7 +58,7 @@ export class Home {
   protected readonly steps = [
     {
       title: 'Registre o que precisa de atenção',
-      text: 'Buraco, poste apagado, lixo acumulado: envie fotos e o local. Todo registro é revisado antes de aparecer.',
+      text: 'Buraco, poste apagado, lixo acumulado: envie fotos e o local. Falta de água ou apagão entram sem foto, com uma ilustração.',
     },
     {
       title: 'Impulsione o que importa',
@@ -53,20 +68,6 @@ export class Home {
       title: 'Acompanhe até resolver',
       text: 'Veja há quantos dias cada problema espera, quem é o provável responsável e o que os órgãos respondem. Quando resolver, os moradores confirmam.',
     },
-  ];
-
-  protected readonly perks = [
-    { icon: 'gift', title: 'Gratuito', text: 'Baixar e usar não custa nada.' },
-    { icon: 'camera', title: 'Poucos toques', text: 'Foto, local e pronto. Sem protocolo, sem fila de atendimento.' },
-    { icon: 'shield', title: 'Revisado antes de aparecer', text: 'Todo registro passa por moderação antes de ficar público.' },
-    { icon: 'eyeOff', title: 'Seu nome não aparece', text: 'O público vê a foto, a descrição e o local. Nunca seu nome, CPF ou e-mail.' },
-  ];
-
-  protected readonly scenes: { name: SceneName; caption: string }[] = [
-    { name: 'neighborhood', caption: 'Você vê o problema na sua rua' },
-    { name: 'report', caption: 'Registra com foto e local' },
-    { name: 'support', caption: 'Os vizinhos apoiam' },
-    { name: 'followUp', caption: 'Todo mundo acompanha até resolver' },
   ];
 
   protected readonly faq = [
@@ -85,10 +86,18 @@ export class Home {
       ],
     },
     {
+      q: 'E o que não dá para fotografar?',
+      a: [
+        'Falta de água, apagão, falta de remédio, trânsito, ônibus, coleta que não passa, cachorros nas ruas e outros problemas entram sem foto, com um título e uma lista de itens para marcar.',
+        'No lugar da foto, o problema aparece com uma ilustração da categoria.',
+      ],
+    },
+    {
       q: 'Como funciona a moderação?',
       a: [
         'Todo registro é revisado antes de aparecer. A moderação analisa o conteúdo sem saber quem publicou.',
         'Quem descumpre as regras pode receber advertência, ficar um tempo sem publicar ou ser suspenso. Você é avisado do motivo e pode pedir revisão.',
+        'Qualquer pessoa pode denunciar um problema ou uma atualização. Quem publicou não fica sabendo quem denunciou, e denúncia abusiva também é punida.',
       ],
     },
     {
@@ -101,7 +110,7 @@ export class Home {
     {
       q: 'Quem decide que o problema foi resolvido?',
       a: [
-        'O órgão pode declarar a solução, mas quem confirma são os moradores. Se não foi resolvido de verdade, o problema pode reabrir.',
+        'O órgão pode declarar a solução, mas quem confirma são os moradores: por 14 dias, eles votam Sim, Parcialmente ou Não. Com pelo menos 3 votos, a maioria de Sim confirma, e 60% de Não reabre o problema.',
       ],
     },
     {
@@ -118,7 +127,16 @@ export class Home {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       const revert = setupHomeMotion(host);
-      destroyRef.onDestroy(revert);
+      // Links do cabeçalho (ficam fora desta página) pedem o deslize por evento.
+      const onGo = (e: Event) => {
+        const el = document.getElementById((e as CustomEvent<string>).detail);
+        if (el) scrollToSection(el);
+      };
+      window.addEventListener('zelo:ir-para', onGo);
+      destroyRef.onDestroy(() => {
+        window.removeEventListener('zelo:ir-para', onGo);
+        revert();
+      });
     });
   }
 
@@ -127,8 +145,6 @@ export class Home {
     const el = document.getElementById(id);
     if (!el) return;
     event.preventDefault();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    history.replaceState(null, '', `#${id}`);
+    scrollToSection(el);
   }
 }
