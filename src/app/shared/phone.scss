@@ -1,84 +1,19 @@
-// Telas copiadas das capturas do app. O celular segue o tema do site: escuro (Noturno)
-// ou claro, com os mesmos tokens do app (zelo_app/lib/app/theme/app_tokens.dart).
-// Medidas em em: tudo escala com a largura do celular (--phone-w).
-@mixin phone-light {
-  --p-bg: linear-gradient(180deg, #f8f9fb, #eceff3 50%, #d9dfe7);
-  --p-glow: rgb(255 255 255 / 0.6);
-  --p-text: #1b1e22;
-  --p-text-2: #50565e;
-  --p-glass: rgb(255 255 255 / 0.72);
-  --p-shine: rgb(255 255 255 / 0.95);
-  --p-border: rgb(100 116 139 / 0.36);
-  --p-shadow: 0 0.35em 1em rgb(51 65 85 / 0.12);
-  --p-info: #1f6fb2;
-  --p-success: #1e7b4f;
-  --p-sel-bg: #2c3036;
-  --p-sel-fg: #ffffff;
-  --p-input: rgb(27 30 34 / 0.85);
-  --p-tabs: rgb(255 255 255 / 0.88);
-  --p-tabs-shadow: 0 -0.6em 1.4em rgb(51 65 85 / 0.12);
-  --p-tab-sel: #dfe4ea;
-  --p-off-bg: #c5cad2;
-  --p-off-fg: #80868f;
-  --p-dot-bg: #b3261e;
-  --p-dot-fg: #ffffff;
-  --p-pill-bg: rgb(44 48 54 / 0.85);
-  --p-pill-fg: #ffffff;
-  --p-panel: #fafbfc;
-  --p-line: rgb(27 30 34 / 0.3);
-  --p-mark: #1b1e22;
-}
+// Moldura do celular com capturas reais do app dentro. O tema da captura segue o do site.
 :host {
   --w: var(--phone-w, 260px);
-  --p-bg: linear-gradient(180deg, #2c3035, #24272b 50%, #15171a);
-  --p-glow: rgb(255 255 255 / 0.07);
-  --p-text: #f5f6f7;
-  --p-text-2: #d9dce0;
-  --p-glass: rgb(255 255 255 / 0.06);
-  --p-shine: rgb(255 255 255 / 0.1);
-  --p-border: rgb(255 255 255 / 0.2);
-  --p-shadow: none;
-  --p-info: #b0dafa;
-  --p-success: #8ce6b5;
-  --p-sel-bg: #f5f6f7;
-  --p-sel-fg: #1b1d20;
-  --p-input: rgb(255 255 255 / 0.75);
-  --p-tabs: rgb(44 48 54 / 0.94);
-  --p-tabs-shadow: 0 -0.8em 1.5em rgb(21 23 26 / 0.6);
-  --p-tab-sel: #1b1d20;
-  --p-off-bg: rgb(255 255 255 / 0.08);
-  --p-off-fg: rgb(255 255 255 / 0.35);
-  --p-dot-bg: #ffb5ae;
-  --p-dot-fg: #3b0d0a;
-  --p-pill-bg: rgb(255 255 255 / 0.85);
-  --p-pill-fg: #1b1d20;
-  --p-panel: #15171a;
-  --p-line: rgb(255 255 255 / 0.35);
-  --p-mark: #ffffff;
   display: block;
   width: var(--w);
   aspect-ratio: 9 / 19;
-  // /18: conteúdo maior que a proporção exata do app, para ler bem no celular pequeno.
   font-size: calc(var(--w) / 18);
-  line-height: 1.3;
-  color: var(--p-text);
   -webkit-user-select: none;
   user-select: none;
-}
-:host-context(html[data-theme='light']) {
-  @include phone-light;
-}
-@media (prefers-color-scheme: light) {
-  :host-context(html:not([data-theme='dark'])) {
-    @include phone-light;
-  }
 }
 
 .device {
   position: relative;
   width: 100%;
   height: 100%;
-  padding: 0.55em;
+  padding: 0.5em;
   border-radius: 2.6em;
   background: linear-gradient(145deg, #3a3e45, #101114 55%, #2a2d33);
   box-shadow:
@@ -92,56 +27,12 @@
   height: 100%;
   overflow: hidden;
   border-radius: 2.1em;
-  background:
-    radial-gradient(ellipse 90% 50% at 85% 0%, var(--p-glow), transparent 70%),
-    var(--p-bg);
-}
-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-// Tamanho padrão herdado; cada trecho pode trocar (--icon no elemento pai).
-.screen-area {
-  --icon: 1.1em;
-}
-
-.statusbar {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.7em 1.4em 0;
-  font-size: 0.7em;
-  font-weight: 600;
-  .notch {
-    width: 6.5em;
-    height: 1.7em;
-    border-radius: 1em;
-    background: #000;
-  }
-  .sb-icons {
-    display: flex;
-    gap: 0.25em;
-    i {
-      width: 0.45em;
-      height: 0.9em;
-      border-radius: 0.15em;
-      background: var(--p-text);
-    }
-  }
+  background: #1a1d21;
 }
 
 .screen {
   position: absolute;
   inset: 0;
-  padding: 2.9em 0.85em 0.8em;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
   opacity: 0;
   visibility: hidden;
   &.on {
@@ -149,518 +40,45 @@ img {
     visibility: visible;
   }
 }
-.tiny {
-  font-size: 0.6em;
-  color: var(--p-text-2);
-  &.label {
-    margin-top: 0.2em;
-    color: var(--p-text);
-  }
-  &.center {
-    text-align: center;
-  }
+.shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
-// Lista
-.home-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  .word {
-    height: 1.55em;
-    width: auto;
+// Escuro por padrão; no tema claro do site entra a captura do tema claro.
+.shot.light {
+  display: none;
+}
+@mixin light-shots {
+  .shot.dark {
+    visibility: hidden;
+  }
+  .shot.light {
     display: block;
-    margin: 0.2em 0 0.3em;
-  }
-  small {
-    font-size: 0.6em;
-    color: var(--p-text-2);
   }
 }
-.bar-icons {
-  display: flex;
-  gap: 0.7em;
-  margin-top: 0.3em;
-  --icon: 1.25em;
+:host-context(html[data-theme='light']) {
+  @include light-shots;
 }
-.bell {
-  position: relative;
-  b {
-    position: absolute;
-    top: -0.45em;
-    right: -0.5em;
-    display: grid;
-    place-items: center;
-    width: 1.35em;
-    height: 1.35em;
-    border-radius: 50%;
-    background: var(--p-dot-bg);
-    color: var(--p-dot-fg);
-    font-size: 0.55em;
-  }
-}
-.chips {
-  display: flex;
-  gap: 0.35em;
-  &.wrap-chips {
-    flex-wrap: wrap;
-  }
-}
-.chip {
-  padding: 0.35em 0.75em;
-  border-radius: 999px;
-  border: 1px solid var(--p-border);
-  background: var(--p-glass);
-  font-size: 0.66em;
-  white-space: nowrap;
-  &.sel {
-    background: var(--p-sel-bg);
-    color: var(--p-sel-fg);
-    border-color: transparent;
-    font-weight: 600;
+@media (prefers-color-scheme: light) {
+  :host-context(html:not([data-theme='dark'])) {
+    @include light-shots;
   }
 }
 
-.pcard {
-  flex: none;
-  box-shadow: var(--p-shadow);
-  display: grid;
-  grid-template-columns: 2.4em 1fr 3.1em;
-  gap: 0.35em 0.5em;
-  padding: 0.55em;
-  border-radius: 0.8em;
-  border: 1px solid var(--p-border);
-  background:
-    linear-gradient(135deg, var(--p-shine), transparent 40%),
-    var(--p-glass);
-}
-.vote-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2em;
-  height: 3.2em;
-  border-radius: 0.55em;
-  border: 1px solid var(--p-border);
-  --icon: 1em;
-  b {
-    font-size: 0.7em;
-  }
-}
-.pc-meta {
-  display: flex;
-  align-items: flex-start;
-  line-height: 1.2;
-  gap: 0.25em;
-  font-size: 0.56em;
-  color: var(--p-text-2);
-  --icon: 1.2em;
-}
-.pc-title {
-  margin-top: 0.15em;
-  font-size: 0.72em;
-  font-weight: 700;
-  line-height: 1.25;
-}
-.thumb {
-  position: relative;
-  width: 3.1em;
-  height: 3.1em;
-  border-radius: 0.5em;
-  overflow: hidden;
-  i {
-    position: absolute;
-    right: 0.25em;
-    bottom: 0.25em;
-    padding: 0.05em 0.4em;
-    border-radius: 999px;
-    background: var(--p-pill-bg);
-    color: var(--p-pill-fg);
-    font-size: 0.5em;
-    font-style: normal;
-    font-weight: 700;
-  }
-}
-.pc-foot {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.6em;
-  color: var(--p-text-2);
-  --icon: 1.25em;
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35em;
-  }
-  .pc-actions {
-    color: var(--p-text);
-    gap: 0.3em;
-  }
-}
-
-.tabs {
+// Câmera frontal: um ponto no alto, para lembrar um celular sem cobrir o cabeçalho.
+.cam {
   position: absolute;
-  left: 0.5em;
-  right: 0.5em;
-  bottom: 0.5em;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 0.3em;
-  border-radius: 1.5em;
-  border: 1px solid var(--p-border);
-  background: var(--p-tabs);
-  box-shadow: var(--p-tabs-shadow);
-}
-// Toda aba tem a mesma estrutura: um espaço de ícone do tamanho do botão amarelo e o
-// rótulo embaixo. O botão cabe inteiro dentro da barra, e ícones, botão e rótulos ficam
-// todos centralizados na mesma linha.
-.tab {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25em;
-  padding: 0.5em 0;
-  border-radius: 1.2em;
-  font-size: 0.7em;
-  line-height: 1;
-  color: var(--p-text-2);
-  &.sel {
-    background: var(--p-tab-sel);
-    color: var(--p-text);
-    font-weight: 700;
-    &::before {
-      // marca amarela do item selecionado, como no app
-      content: '';
-      position: absolute;
-      top: 0.2em;
-      left: 50%;
-      width: 1.8em;
-      height: 0.25em;
-      margin-left: -0.9em;
-      border-radius: 0.2em;
-      background: #ffc400;
-    }
-  }
-}
-.ti {
-  display: grid;
-  place-items: center;
-  height: 2.2em;
-  --icon: 1.7em;
-}
-.tl {
-  white-space: nowrap;
-}
-.fab {
-  display: grid;
-  place-items: center;
-  width: 2.2em;
-  height: 2.2em;
+  top: 0.45em;
+  left: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  margin-left: -0.275em;
   border-radius: 50%;
-  background: #ffc400;
-  color: #1c1c1a;
-  --icon: 1.4em;
-}
-
-// Cabeçalho das telas internas
-.top {
-  display: flex;
-  align-items: center;
-  gap: 1.1em;
-  min-height: 1.8em;
-  --icon: 1.25em;
-  strong {
-    font-size: 0.92em;
-  }
-}
-
-// Registrar
-// A categoria escolhida na animação: --on vai de 0 a 1, as cores seguem o tema.
-.chip.cat-pothole {
-  --on: 0;
-  background: color-mix(in srgb, var(--p-sel-bg) calc(var(--on) * 100%), var(--p-glass));
-  color: color-mix(in srgb, var(--p-sel-fg) calc(var(--on) * 100%), var(--p-text));
-  border-color: color-mix(in srgb, transparent calc(var(--on) * 100%), var(--p-border));
-}
-.pick {
-  display: flex;
-}
-.cover {
-  position: relative;
-  width: 4.4em;
-  height: 4.4em;
-  border-radius: 0.7em;
-  overflow: hidden;
-  i {
-    position: absolute;
-    left: 0.25em;
-    bottom: 0.25em;
-    padding: 0.05em 0.4em;
-    border-radius: 0.4em;
-    background: var(--p-pill-bg);
-    color: var(--p-pill-fg);
-    font-size: 0.5em;
-    font-style: normal;
-  }
-  b {
-    position: absolute;
-    right: 0.3em;
-    top: 0.3em;
-    color: #fff;
-    --icon: 0.8em;
-    filter: drop-shadow(0 0 2px #000);
-  }
-}
-.outline-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-  height: 1.9em;
-  border-radius: 0.6em;
-  border: 1px solid var(--p-border);
-  font-size: 0.72em;
-  font-weight: 650;
-}
-.loc {
-  box-shadow: var(--p-shadow);
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.7em;
-  border-radius: 0.7em;
-  border: 1px solid var(--p-border);
-  background: var(--p-glass);
-  font-size: 0.66em;
-  span {
-    flex: 1;
-  }
-  --icon: 1.4em;
-}
-.input {
-  position: relative;
-  padding: 0.65em 0.8em;
-  border-radius: 0.8em;
-  border: 1px solid var(--p-input);
-  font-size: 0.66em;
-  .val {
-    position: absolute;
-    inset: 0.65em 0.8em;
-    opacity: 0;
-  }
-  &.desc {
-    min-height: 4.6em;
-  }
-}
-.send-wrap {
-  margin-top: auto;
-  display: grid;
-  gap: 0.4em;
-}
-.send {
-  display: grid;
-  place-items: center;
-  height: 2.5em;
-  border-radius: 999px;
-  // --on vai de 0 (apagado) a 1 (pronto para enviar); a animação muda só esse número,
-  // e as cores seguem o tema.
-  --on: 0;
-  background: color-mix(in srgb, var(--p-sel-bg) calc(var(--on) * 100%), var(--p-off-bg));
-  color: color-mix(in srgb, var(--p-sel-fg) calc(var(--on) * 100%), var(--p-off-fg));
-  font-size: 0.72em;
-  font-weight: 700;
-}
-
-// Detalhe do problema
-.hero-photo {
-  flex: none;
-  height: 7.4em;
-  border-radius: 0.8em;
-  overflow: hidden;
-}
-.d-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-// line-height normal: a caixa da linha fica do tamanho da letra, e o centro do texto
-// coincide com o centro do ícone (com 1, o texto descia em relação ao ícone).
-.badge {
-  display: inline-flex;
-  align-items: center;
-  line-height: normal;
-  gap: 0.3em;
-  padding: 0.2em 0.5em;
-  border-radius: 0.4em;
-  font-size: 0.58em;
-  font-weight: 700;
-  white-space: nowrap;
-  --icon: 1.2em;
-  &.info {
-    color: var(--p-info);
-    border: 1px solid var(--p-info);
-  }
-  &.solved {
-    background: #1e7b4f;
-    color: #fff;
-    border: 1px solid transparent;
-  }
-}
-.badge-swap,
-.wait-swap {
-  display: grid;
-  > * {
-    grid-area: 1 / 1;
-  }
-  .state-done {
-    opacity: 0;
-  }
-}
-.badge-swap {
-  justify-items: end;
-}
-.d-text {
-  font-size: 0.7em;
-}
-.d-row {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.d-wait {
-  display: inline-flex;
-  align-items: center;
-  line-height: normal;
-  gap: 0.35em;
-  font-size: 0.64em;
-  font-weight: 650;
-  color: var(--p-text-2);
-  --icon: 1.25em;
-  &.ok {
-    color: var(--p-success);
-  }
-}
-.support-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  padding: 0.5em 0.9em;
-  border-radius: 999px;
-  background: var(--p-sel-bg);
-  color: var(--p-sel-fg);
-  font-size: 0.68em;
-  font-weight: 600;
-  --icon: 1.2em;
-  b {
-    font-weight: 600;
-    display: inline-block;
-    min-width: 1.2em;
-  }
-}
-.burst {
-  position: absolute;
-  right: 0.6em;
-  top: -0.9em;
-  font-weight: 800;
-  font-size: 0.8em;
-  color: var(--p-success);
-  opacity: 0;
-}
-.agency {
-  box-shadow: var(--p-shadow);
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.6em 0.7em;
-  border-radius: 0.8em;
-  border: 1px solid var(--p-border);
-  background: var(--p-glass);
-  div {
-    flex: 1;
-    display: grid;
-  }
-  b {
-    font-size: 0.78em;
-    font-weight: 500;
-  }
-  small {
-    font-size: 0.56em;
-    color: var(--p-text-2);
-  }
-  app-icon {
-    rotate: -90deg;
-  }
-}
-.d-sub {
-  display: flex;
-  align-items: center;
-  gap: 0.4em;
-  margin-top: 0.2em;
-  font-size: 0.8em;
-  font-weight: 700;
-  --icon: 1em;
-}
-.updates {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 0.9em;
-  border-left: 2px solid var(--p-line);
-  display: grid;
-  gap: 0.5em;
-  li {
-    position: relative;
-    display: grid;
-    font-size: 0.64em;
-    &::before {
-      content: '';
-      position: absolute;
-      left: -1.75em;
-      top: 0.35em;
-      width: 0.75em;
-      height: 0.75em;
-      border-radius: 50%;
-      background: var(--p-mark);
-    }
-  }
-  b {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-    color: var(--p-info);
-  }
-}
-.composer {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.7em 0.85em 1em;
-  border-top: 1px solid var(--p-border);
-  background: var(--p-panel);
-  --icon: 1.3em;
-  span {
-    flex: 1;
-    padding: 0.55em 0.8em;
-    border-radius: 999px;
-    border: 1px solid var(--p-input);
-    font-size: 0.66em;
-  }
-  b {
-    display: grid;
-    place-items: center;
-    width: 2em;
-    height: 2em;
-    border-radius: 50%;
-    background: var(--p-sel-bg);
-    color: var(--p-sel-fg);
-  }
+  background: #0b0c0e;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
 }
