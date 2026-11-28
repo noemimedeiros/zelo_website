@@ -1,38 +1,39 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TELAS } from './telas';
 
 /** As telas que o celular sabe mostrar. */
 export type PhoneScreen = 'feed' | 'report' | 'reportNoPhoto' | 'supported' | 'noPhoto' | 'vote';
 
-/** Capturas reais do app no celular (Galaxy A54), nos dois temas (public/telas, geradas por tools/telas.mjs). */
+/** Capturas reais do app no celular (Galaxy A54), nos dois temas (public/telas e os endereços versionados em telas.ts, gerados por tools/telas.mjs). */
 const SHOTS: Record<PhoneScreen, { dark: string; light: string; alt: string }> = {
   feed: {
-    dark: 'telas/lista-escuro.webp',
-    light: 'telas/lista-claro.webp',
+    dark: TELAS['lista-escuro'],
+    light: TELAS['lista-claro'],
     alt: 'Lista de problemas perto de você: buraco, animais em situação de rua perto de uma escola, postes apagados e calçada, com apoios e há quantos dias cada um espera',
   },
   report: {
-    dark: 'telas/registrar-foto-escuro.webp',
-    light: 'telas/registrar-foto-claro.webp',
+    dark: TELAS['registrar-foto-escuro'],
+    light: TELAS['registrar-foto-claro'],
     alt: 'Registrar problema com foto: Buraco na via, a foto como capa, o local e a descrição',
   },
   reportNoPhoto: {
-    dark: 'telas/registrar-semfoto-escuro.webp',
-    light: 'telas/registrar-semfoto-claro.webp',
+    dark: TELAS['registrar-semfoto-escuro'],
+    light: TELAS['registrar-semfoto-claro'],
     alt: 'Registrar problema sem foto: Falta de água, itens marcados e o título "Torneiras secas toda noite na Vila Nova"',
   },
   supported: {
-    dark: 'telas/apoiado-escuro.webp',
-    light: 'telas/apoiado-claro.webp',
+    dark: TELAS['apoiado-escuro'],
+    light: TELAS['apoiado-claro'],
     alt: 'Problema da calçada já apoiado, com 18 apoios e o repasse para a Secretaria de Obras',
   },
   noPhoto: {
-    dark: 'telas/semfoto-escuro.webp',
-    light: 'telas/semfoto-claro.webp',
+    dark: TELAS['semfoto-escuro'],
+    light: TELAS['semfoto-claro'],
     alt: 'Problema sem foto sobre animais em situação de rua perto de uma escola, com a ilustração de vidro, os itens marcados e o apoio dado',
   },
   vote: {
-    dark: 'telas/votacao-escuro.webp',
-    light: 'telas/votacao-claro.webp',
+    dark: TELAS['votacao-escuro'],
+    light: TELAS['votacao-claro'],
     alt: 'Problema com a solução declarada e a votação dos moradores: Sim, Parcialmente ou Não',
   },
 };
