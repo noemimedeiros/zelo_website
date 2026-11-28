@@ -156,16 +156,34 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       .from('.hero-cta .btn', { y: 20, opacity: 0, stagger: 0.08, duration: 0.5 }, '-=0.4')
       .from('.hero-stats li', { y: 16, opacity: 0, stagger: 0.08, duration: 0.5 }, '-=0.3')
       .from('.horizon', { opacity: 0, scaleX: 0.6, duration: 1.2 }, 0.5)
-      .from('.hero-phone', { y: 90, rotate: 6, opacity: 0, duration: 1.1 }, 0.2)
-      .from('.float', { scale: 0.6, opacity: 0, stagger: 0.15, duration: 0.5, ease: 'back.out(2)' }, 0.9);
+      .from('.hero-phone', { y: 90, rotate: 6, opacity: 0, duration: 1.1 }, 0.2);
 
-    // Os balões flutuam devagar, cada um no seu ritmo.
-    qa('.float').forEach((el, i) => {
-      gsap.to(el, { y: i % 2 ? 8 : -8, duration: 2.4 + i * 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.6 });
+    // Notas: escondidas na primeira tela (o título é o foco ali). Entram quando a página
+    // chega à parada do celular: o ponto acende na tela, a linha corre até a borda e o
+    // cartão aparece. Seguem à mostra nas seções seguintes; voltando ao topo, a animação
+    // volta e elas somem de novo.
+    const notes = gsap
+      .timeline({ paused: true, defaults: { ease: 'power3.out' } })
+      .fromTo('.note-dot', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.12, duration: 0.4, ease: 'back.out(3)' }, 0)
+      .fromTo('.note-line', { scaleX: 0 }, { scaleX: 1, stagger: 0.12, duration: 0.45, ease: 'power2.out' }, 0.15)
+      .fromTo(
+        '.note-card',
+        { opacity: 0, x: (_i: number, el: Element) => (el.closest('.right') ? -12 : 12) },
+        { opacity: 1, x: 0, stagger: 0.12, duration: 0.45 },
+        0.35,
+      )
+      .fromTo('.notes-list li', { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.45 }, 0.1);
+    ScrollTrigger.create({
+      // um pouco antes da parada do celular, para a entrada já ter começado ao parar
+      start: () => Math.max(1, sectionPoint(q('.hero-visual')) - innerHeight * 0.2),
+      end: 'max',
+      invalidateOnRefresh: true,
+      onEnter: () => notes.timeScale(1).play(),
+      onLeaveBack: () => notes.timeScale(1.6).reverse(),
     });
 
     // Rolando, o texto sai primeiro; o celular só se despede depois de ficar inteiro na
-    // tela (a parada do meio da abertura), aí sobe e gira um pouco e os balões se espalham.
+    // tela (a parada do meio da abertura), aí sobe e encolhe um pouco e as notas se apagam.
     // O texto some por completo até a parada do celular: nada fica meio apagado e cortado
     // atrás do cabeçalho enquanto o celular está na tela.
     gsap.to('.hero-text', {
@@ -185,13 +203,11 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       scrollTrigger: { trigger: '.hero-visual', start: 'center 40%', end: 'bottom top', scrub: lag },
     });
     out
-      .fromTo('.hero-phone', { yPercent: 0, rotate: 0, scale: 1 }, { yPercent: -18, rotate: -5, scale: 0.92, ease: 'none', immediateRender: false }, 0)
-      // fromTo: o ponto de partida é sempre "visível e no lugar". Com .to, a saída guardava
-      // a opacidade do momento em que começava (zero, se a entrada ainda não tinha acabado
-      // ou a página abriu rolada), e os balões sumiam de vez ao voltar ao topo.
-      .fromTo('.f1', { xPercent: 0, yPercent: 0, opacity: 1 }, { xPercent: -60, yPercent: -120, opacity: 0, ease: 'none', immediateRender: false }, 0)
-      .fromTo('.f2', { xPercent: 0, yPercent: 0, opacity: 1 }, { xPercent: 60, yPercent: -60, opacity: 0, ease: 'none', immediateRender: false }, 0)
-      .fromTo('.f3', { xPercent: 0, yPercent: 0, opacity: 1 }, { xPercent: -50, yPercent: 80, opacity: 0, ease: 'none', immediateRender: false }, 0);
+      .fromTo('.hero-phone', { yPercent: 0, scale: 1 }, { yPercent: -18, scale: 0.92, ease: 'none', immediateRender: false }, 0)
+      // fromTo: o ponto de partida é sempre "visível". Com .to, a saída guardava a
+      // opacidade do momento em que começava (zero, se a entrada ainda não tinha acabado
+      // ou a página abriu rolada), e as notas sumiam de vez ao voltar ao topo.
+      .fromTo('.note', { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.5, immediateRender: false }, 0);
   }
 
   // 2. Cada queixa é riscada e vira o que o Zelo faz.

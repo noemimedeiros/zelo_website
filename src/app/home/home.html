@@ -26,10 +26,29 @@
 
     <div class="hero-visual">
       <div class="horizon" aria-hidden="true"></div>
-      <div class="hero-phone"><app-phone only="feed" [eager]="true" /></div>
-      <div class="float f1 glass-toast"><app-icon name="up" [weight]="2.4" /> <span>+1 apoio</span></div>
-      <div class="float f2 glass-toast"><span class="ok"><app-icon name="chat" /></span> <span>Órgão respondeu</span></div>
-      <div class="float f3 glass-toast"><span class="ok"><app-icon name="verified" /></span> <span>Resolvido</span></div>
+      <!-- Notas ligadas por linhas a pontos da tela do app. No celular, só os pontos numerados
+           ficam sobre a tela, e as notas aparecem em lista logo abaixo. -->
+      <div class="hero-phone">
+        <app-phone only="feed" [eager]="true" />
+        @for (k of notes; track k.n) {
+          <div class="note" [class.right]="k.side === 'right'" [style.--x]="k.x" [style.--y]="k.y">
+            <span class="note-dot" aria-hidden="true"><b>{{ k.n }}</b></span>
+            <span class="note-line" aria-hidden="true"></span>
+            <div class="note-card glass">
+              <strong>{{ k.title }}</strong>
+              <p>{{ k.text }}</p>
+            </div>
+          </div>
+        }
+      </div>
+      <ol class="notes-list">
+        @for (k of notes; track k.n) {
+          <li class="glass">
+            <span class="notes-n" aria-hidden="true">{{ k.n }}</span>
+            <div><strong>{{ k.title }}</strong><p>{{ k.text }}</p></div>
+          </li>
+        }
+      </ol>
     </div>
   </div>
   <a class="scroll-hint" href="#dor" (click)="go($event, 'dor')" aria-label="Rolar para a próxima seção">

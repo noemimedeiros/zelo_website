@@ -211,34 +211,136 @@ section[id] {
 .hero-phone {
   position: relative;
 }
-.float {
+// Notas da abertura: um ponto sobre a tela do app, uma linha de luz até a borda e o cartão
+// do lado de fora do celular. Tudo preso ao celular: se ele se mexe, as notas vão junto.
+.hero-phone {
+  --pw: var(--phone-w);
+  // a largura é a do aparelho: as posições das notas (em %) se medem nele
+  width: var(--phone-w);
+  margin-inline: auto;
+}
+.note {
   position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  white-space: nowrap;
-  --icon: 18px;
+  z-index: 2;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  width: 0;
+  height: 0;
 }
-.f1 {
-  top: 18%;
-  left: -38%;
+.note-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow:
+    0 0 0 3px rgb(var(--beam) / 0.4),
+    0 0 12px 2px rgb(var(--beam) / 0.7);
+  b {
+    display: none;
+  }
 }
-.f2 {
-  top: 46%;
-  right: -44%;
+.note-line {
+  position: absolute;
+  top: -0.5px;
+  right: 0;
+  height: 1px;
+  width: calc(var(--x) * var(--pw) + 56px);
+  background: linear-gradient(to left, rgb(var(--beam) / 0.95), rgb(var(--beam) / 0.4));
+  transform-origin: 100% 50%;
 }
-.f3 {
-  bottom: 16%;
-  left: -34%;
+.note-card {
+  position: absolute;
+  top: 0;
+  right: calc(var(--x) * var(--pw) + 56px);
+  translate: 0 -50%;
+  display: grid;
+  gap: 4px;
+  width: 232px;
+  padding: 16px;
+  text-align: left;
+  strong {
+    font-size: var(--fs-small);
+  }
+  p {
+    font-size: var(--fs-caption);
+    line-height: 1.45;
+    color: var(--text-2);
+  }
 }
-@media (max-width: 560px) {
-  .f1 { left: -8%; }
-  .f2 { right: -10%; }
-  .f3 { left: -6%; }
+.note.right {
+  .note-line {
+    right: auto;
+    left: 0;
+    width: calc((1 - var(--x)) * var(--pw) + 56px);
+    background: linear-gradient(to right, rgb(var(--beam) / 0.95), rgb(var(--beam) / 0.4));
+    transform-origin: 0 50%;
+  }
+  .note-card {
+    right: auto;
+    left: calc((1 - var(--x)) * var(--pw) + 56px);
+  }
+}
+// a lista só aparece no celular (abaixo)
+.notes-list {
+  display: none;
+}
+// Telas estreitas: sem espaço ao lado do aparelho. Os pontos viram números sobre a tela e
+// as notas vão para uma lista logo abaixo, com os mesmos números.
+@media (max-width: 1023px) {
+  .note-line,
+  .note-card {
+    display: none;
+  }
+  .note-dot {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    color: var(--bg-2);
+    b {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+  }
+  .notes-list {
+    list-style: none;
+    margin: 32px auto 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    width: min(100%, 420px);
+    text-align: left;
+    li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 16px;
+    }
+    strong {
+      font-size: var(--fs-small);
+    }
+    p {
+      font-size: var(--fs-caption);
+      color: var(--text-2);
+    }
+  }
+  .notes-n {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg-2);
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
 }
 // Três setas em sequência, chamando para rolar.
 .scroll-hint {

@@ -23,6 +23,19 @@ import { scrollToSection, setupHomeMotion } from './home.motion';
   styleUrl: './home.scss',
 })
 export class Home {
+  /**
+   * Notas da abertura: cada uma aponta, com uma linha, para um ponto da tela do app no
+   * celular. x e y são a posição do ponto na moldura do celular (0 a 1), na borda do elemento do lado
+   * da linha, medidas na captura
+   * da lista (telas/lista-*.webp); se a captura mudar, confira os pontos.
+   */
+  protected readonly notes = [
+    { n: 1, side: 'left', x: 0.06, y: 0.184, title: 'Perto de você', text: 'A lista começa pelo que acontece no seu bairro, do mais perto ao mais longe.' },
+    { n: 2, side: 'left', x: 0.09, y: 0.449, title: 'Apoie com um toque', text: 'O problema também afeta você? Um toque e ele ganha força na lista.' },
+    { n: 3, side: 'right', x: 0.873, y: 0.429, title: 'Até o que não se fotografa', text: 'Falta de água, apagão e animais em situação de rua entram com a ilustração da categoria.' },
+    { n: 4, side: 'right', x: 0.9, y: 0.77, title: 'Fotos protegidas', text: 'Rostos e placas de carro são borrados no próprio celular, antes do envio.' },
+  ];
+
   /** Paradas do trilho lateral de seções. */
   protected readonly sideStops: SideStop[] = [
     { id: 'inicio', label: 'Início' },
