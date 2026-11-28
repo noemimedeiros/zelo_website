@@ -188,12 +188,20 @@
   display: grid;
   gap: 20px;
   width: 100%;
-  max-width: 240px; // no celular a figura é apoio: menor, para o título aparecer logo
-  justify-self: center;
   @media (min-width: 900px) {
     position: sticky;
     top: 160px;
     max-width: 380px;
+    justify-self: center;
+  }
+}
+// No celular a figura é apoio: menor, para o título aparecer logo. O limite vale só para
+// ela; o cartão de reputação (Órgãos) ocupa a largura toda, senão ficava espremido.
+.r-glass {
+  justify-self: center;
+  max-width: 240px;
+  @media (min-width: 900px) {
+    max-width: none;
   }
 }
 
