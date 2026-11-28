@@ -117,12 +117,12 @@ section[id] {
   }
   .hero .hero-text .hero-stats {
     order: 2;
-    margin-top: 16px;
+    margin-top: 24px;
   }
 }
 // Botões, números e celular com a mesma distância entre si (40 px, o vão da abertura).
 .hero-text .hero-stats {
-  margin-top: 24px;
+  margin-top: 40px;
 }
 .hero-cta {
   display: flex;
@@ -1135,24 +1135,15 @@ summary {
   margin-top: 20px;
   --icon: 18px;
 }
-.emergency {
-  display: flex;
-  gap: 12px;
-  margin-top: 32px;
-  padding: 16px 16px;
-  border-radius: var(--radius);
-  @include glass.glass(card);
-  color: var(--text);
-  --icon: 24px;
-  app-icon {
-    color: var(--info);
-  }
-  a {
-    font-weight: 700;
-  }
-}
 
 // 7. Participar
+// mais folga acima do "Participe": a seção anterior (dúvidas) termina perto dela
+.join-sec {
+  padding-top: 112px;
+  @media (min-width: 768px) {
+    padding-top: 168px;
+  }
+}
 .join-in {
   display: grid;
   gap: 32px;
@@ -1172,7 +1163,7 @@ summary {
 }
 .join-ways {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   display: grid;
   gap: 16px;
