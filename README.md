@@ -12,7 +12,7 @@ npm run sync:termos  # copia os termos do app (../zelo_app) para a página /priv
 - `src/app/home`: página inicial. As animações ficam em `home.motion.ts`; quem pede menos
   movimento no sistema vê a página parada.
 - `src/app/shared`: logo, ícones (HugeIcons), celular com capturas reais do app, ilustrações em vidro e navegação (trilho de seções, trilha, sanfonas).
-- `public/telas`: capturas do app em WebP. Para trocar: salve no app de Windows (Ctrl+Shift+S, vai para Imagens\Zelo), ajuste a lista em `tools/telas.mjs` e rode `node tools/telas.mjs`.
+- `public/telas`: capturas do app em WebP. Para trocar: tire as capturas no celular e salve em Imagens\Zelo\celular (`<tela>_claro.png` e `<tela>_noturno.png`), ajuste a lista em `tools/telas.mjs` e rode `node tools/telas.mjs`.
 - `src/app/privacy/terms.data.ts`: gerado, não editar à mão.
 - `src/app/core/site.config.ts`: chave do formulário (Web3Forms) e link da Play Store.
 - `public/_redirects`: faz `/privacidade` abrir direto no Cloudflare Pages e no Netlify.

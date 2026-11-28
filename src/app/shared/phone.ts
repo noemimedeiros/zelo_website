@@ -3,12 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 /** As telas que o celular sabe mostrar. */
 export type PhoneScreen = 'feed' | 'report' | 'reportNoPhoto' | 'supported' | 'noPhoto' | 'vote';
 
-/** Capturas reais do app, nos dois temas (public/telas, geradas por tools/telas.mjs). */
+/** Capturas reais do app no celular (Galaxy A54), nos dois temas (public/telas, geradas por tools/telas.mjs). */
 const SHOTS: Record<PhoneScreen, { dark: string; light: string; alt: string }> = {
   feed: {
     dark: 'telas/lista-escuro.webp',
     light: 'telas/lista-claro.webp',
-    alt: 'Lista de problemas perto de você: buraco, cachorros soltos, postes apagados e calçada, com apoios e há quantos dias cada um espera',
+    alt: 'Lista de problemas perto de você: buraco, animais em situação de rua perto de uma escola, postes apagados e calçada, com apoios e há quantos dias cada um espera',
   },
   report: {
     dark: 'telas/registrar-foto-escuro.webp',
@@ -18,17 +18,17 @@ const SHOTS: Record<PhoneScreen, { dark: string; light: string; alt: string }> =
   reportNoPhoto: {
     dark: 'telas/registrar-semfoto-escuro.webp',
     light: 'telas/registrar-semfoto-claro.webp',
-    alt: 'Registrar problema sem foto: Falta de água, itens marcados e o título "Sem água toda noite na Vila Nova"',
+    alt: 'Registrar problema sem foto: Falta de água, itens marcados e o título "Torneiras secas toda noite na Vila Nova"',
   },
   supported: {
     dark: 'telas/apoiado-escuro.webp',
     light: 'telas/apoiado-claro.webp',
-    alt: 'Problema da calçada já apoiado, com 18 apoios, 47 dias sem solução e o órgão provável responsável',
+    alt: 'Problema da calçada já apoiado, com 18 apoios e o repasse para a Secretaria de Obras',
   },
   noPhoto: {
     dark: 'telas/semfoto-escuro.webp',
     light: 'telas/semfoto-claro.webp',
-    alt: 'Problema sem foto, Cachorros soltos na saída da escola, com a ilustração, os itens marcados e o apoio dado',
+    alt: 'Problema sem foto sobre animais em situação de rua perto de uma escola, com a ilustração de vidro, os itens marcados e o apoio dado',
   },
   vote: {
     dark: 'telas/votacao-escuro.webp',
@@ -50,9 +50,9 @@ const SHOTS: Record<PhoneScreen, { dark: string; light: string; alt: string }> =
       <div class="screen-area">
         @for (s of list(); track s.key; let first = $first) {
           <div class="screen screen-{{ s.key }}" [class.on]="first" role="img" [attr.aria-label]="s.alt">
-            <img class="shot dark" [src]="s.dark" alt="" width="640" height="1364" decoding="async"
+            <img class="shot dark" [src]="s.dark" alt="" width="640" height="1424" decoding="async"
               [attr.loading]="eager() ? 'eager' : 'lazy'" [attr.fetchpriority]="eager() ? 'high' : null" />
-            <img class="shot light" [src]="s.light" alt="" width="640" height="1364" decoding="async"
+            <img class="shot light" [src]="s.light" alt="" width="640" height="1424" decoding="async"
               [attr.loading]="eager() ? 'eager' : 'lazy'" [attr.fetchpriority]="eager() ? 'high' : null" />
           </div>
         }
