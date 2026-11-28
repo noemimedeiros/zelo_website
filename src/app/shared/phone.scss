@@ -21,6 +21,29 @@
     0 30px 60px -20px rgb(0 0 0 / 0.55),
     0 12px 24px -12px rgb(0 0 0 / 0.4);
 }
+// Botões laterais (volume e liga), saindo um pouco da borda direita. No escuro, metal
+// escuro com um fio de luz por cima, como a moldura; no claro, alumínio (mais abaixo).
+.device::before,
+.device::after {
+  content: '';
+  position: absolute;
+  right: -0.16em;
+  width: 0.2em;
+  border-radius: 0 0.2em 0.2em 0;
+  background: linear-gradient(90deg, #15171b, #3d424a);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 0 0 1px rgb(255 255 255 / 0.08);
+}
+.device::before {
+  top: 22%;
+  height: 9%;
+}
+.device::after {
+  top: 34%;
+  height: 14%;
+}
+
 .screen-area {
   position: relative;
   width: 100%;
@@ -28,6 +51,12 @@
   overflow: hidden;
   border-radius: 2.1em;
   background: #1a1d21;
+  // borda preta do vidro entre o aro de metal e a tela, com um fio claro discreto onde o
+  // vidro encontra o metal (no claro, o mesmo com o fio mais aceso; veja abaixo)
+  box-shadow:
+    0 0 0 0.32em #08090b,
+    0 -0.06em 0 0.32em rgb(255 255 255 / 0.05),
+    0 0 0 calc(0.32em + 1px) rgb(255 255 255 / 0.14);
 }
 
 .screen {
@@ -59,6 +88,47 @@
   }
   .shot.light {
     display: block;
+  }
+
+  // Aparelho branco, iluminado de cima como o resto do site: alumínio claro que vai do
+  // branco ao cinza-azulado, borda de cima acesa e a de baixo na sombra, um fio de contorno
+  // para não sumir no fundo claro e a sombra macia e azulada caindo para baixo.
+  // Reflexos de metal: faixas claras e escuras em diagonal, como alumínio polido refletindo
+  // o ambiente, para a moldura não parecer uma peça chapada. Lado esquerdo aceso, direito
+  // na sombra.
+  .device {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 20%),
+      linear-gradient(108deg, #f3f5f8 0%, #b9c3cf 14%, #f7f9fb 24%, #aeb8c5 40%, #e6ebf0 52%, #c2cbd6 70%, #f1f4f7 84%, #c9d1db 100%);
+    box-shadow:
+      inset 0 1.5px 0 #ffffff,
+      inset 0 -2px 4px rgb(71 85 105 / 0.3),
+      inset 1px 0 0 rgb(255 255 255 / 0.8),
+      inset -1px 0 0 rgb(100 116 139 / 0.35),
+      0 0 0 1px rgb(100 116 139 / 0.28),
+      0 30px 60px -22px rgb(51 65 85 / 0.4),
+      0 12px 24px -12px rgb(51 65 85 / 0.25);
+  }
+  // botões laterais no mesmo alumínio claro, com a luz batendo
+  .device::before,
+  .device::after {
+    background: linear-gradient(90deg, #c8d0da, #eceff3);
+    box-shadow: 0 0 0 1px rgb(100 116 139 / 0.18);
+  }
+  // Como num celular branco de verdade, só o aro de metal é branco: entre ele e a tela fica
+  // a borda preta do vidro. Ela ocupa quase todo o espaço da moldura (sobra um aro fino de
+  // metal por fora), com um fio claro onde o vidro encontra o metal e um leve reflexo no alto.
+  .screen-area {
+    background: #f4f6f9;
+    box-shadow:
+      0 0 0 0.32em #0c0e11,
+      0 -0.06em 0 0.32em rgb(255 255 255 / 0.08),
+      0 0 0 calc(0.32em + 1px) rgb(255 255 255 / 0.55);
+  }
+  // câmera: lente escura com um reflexo azulado no alto
+  .cam {
+    background: radial-gradient(circle at 35% 30%, #5b7bb0 0 18%, #12161c 45%);
+    box-shadow: 0 0 0 1px rgb(15 23 42 / 0.25);
   }
 }
 :host-context(html[data-theme='light']) {
