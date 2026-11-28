@@ -63,32 +63,42 @@ textarea {
   width: 100%;
   min-height: 44px;
   padding: 8px 0;
+  // sem o desenho nativo do celular (iOS e Android põem borda e sombra próprias nos campos)
+  -webkit-appearance: none;
+  appearance: none;
+  // a linha é uma borda de verdade, só embaixo (a sombra interna que fazia a linha deixava
+  // fios nas laterais no Chrome do Android). Firme o bastante para se ver como campo
+  // (contraste acima de 3:1 nos dois temas).
   border: 0;
+  border-bottom: 1px solid var(--text-2);
   border-radius: 0;
+  outline: none;
   background: transparent;
-  // a linha: firme o bastante para se ver como campo (contraste acima de 3:1 nos dois temas)
-  box-shadow: inset 0 -1px 0 var(--text-2);
+  box-shadow: none;
   color: var(--text);
   font-size: var(--fs-body); // 16px: evita o zoom automático no celular
-  transition: box-shadow 0.15s ease;
+  transition: border-color 0.15s ease;
   &::placeholder {
     color: var(--text-2);
   }
   &:hover {
-    box-shadow: inset 0 -1px 0 var(--text);
+    border-bottom-color: var(--text);
   }
   // foco: a linha engrossa e fica na cor do texto (no lugar do contorno, que pareceria uma caixa)
+  // (2 px de linha; 1 px a menos de respiro embaixo, para o texto não pular)
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 -2px 0 var(--text);
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 7px;
   }
   &[aria-invalid='true'] {
-    box-shadow: inset 0 -2px 0 var(--error);
+    border-bottom: 2px solid var(--error);
+    padding-bottom: 7px;
   }
   // preenchimento automático do navegador: sem o fundo colorido dele
   &:-webkit-autofill {
     -webkit-text-fill-color: var(--text);
-    transition: background-color 9999s ease 0s, box-shadow 0.15s ease;
+    transition: background-color 9999s ease 0s, border-color 0.15s ease;
   }
 }
 // a dica da mensagem só aparece com o campo em foco (antes disso, o rótulo ocupa o lugar)
