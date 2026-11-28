@@ -685,6 +685,32 @@ section[id] {
 // Etiqueta presa ao celular, só com a animação (sem ela, o seletor do cartão basta).
 .how-phone {
   position: relative;
+  isolation: isolate;
+  // brilho suave no amarelo do Zelo por trás do celular: mais forte no meio, sumindo nas
+  // bordas, como a luz da tela acesa refletindo em volta
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8% -38%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 196 0 / 0.42), rgb(255 196 0 / 0.2) 45%, rgb(255 196 0 / 0.06) 75%, transparent);
+    filter: blur(20px);
+    pointer-events: none;
+  }
+}
+@mixin how-glow-light {
+  .how-phone::before {
+    background: radial-gradient(closest-side, rgb(255 196 0 / 0.5), rgb(255 196 0 / 0.24) 45%, rgb(255 196 0 / 0.07) 75%, transparent);
+  }
+}
+:host-context([data-theme='light']) {
+  @include how-glow-light;
+}
+@media (prefers-color-scheme: light) {
+  :host-context(:root:not([data-theme='dark'])) {
+    @include how-glow-light;
+  }
 }
 .mode-tag {
   display: none;
