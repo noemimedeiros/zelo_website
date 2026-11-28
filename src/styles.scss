@@ -490,20 +490,27 @@ textarea {
 // app), nunca o amarelo da marca, que fica só no logo, na ação principal e nas marcas.
 :root {
   --beam: 176 196 230;
+  --chip-icon: var(--brand);
 }
+// no claro, o amarelo da marca some no fundo claro: ícone dos chips na cor do texto
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
     --beam: 100 116 139;
+    --chip-icon: currentColor;
   }
 }
 :root[data-theme='light'] {
   --beam: 100 116 139;
+  --chip-icon: currentColor;
 }
 
 // Chip de vidro antes dos títulos (com ícone ou ponto).
 .chip {
   @include glass.glass(card);
   display: inline-flex;
+  // do tamanho do conteúdo, mesmo dentro de grades que esticam os itens
+  width: fit-content;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
@@ -512,6 +519,11 @@ textarea {
   font-weight: 600;
   color: var(--text);
   --icon: 16px;
+  // o ícone no amarelo do Zelo (no claro, na cor do texto); o texto fica na
+  // cor do texto (amarelo em texto some no tema claro: contraste 1,4)
+  app-icon {
+    color: var(--chip-icon);
+  }
 }
 .chip-dot {
   width: 7px;
