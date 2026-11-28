@@ -242,7 +242,8 @@ export function setupHomeMotion(host: HTMLElement): () => void {
         start: 'top top',
         end: () => `+=${innerHeight * 3}`,
         scrub: lag,
-        anticipatePin: 1,
+        // sem anticipatePin: ele fixa o trecho antes da hora conforme a velocidade, e no
+        // deslize da rolagem por seção isso virava um salto de ~110 px (stuttering)
         invalidateOnRefresh: true,
       },
     });
