@@ -14,8 +14,8 @@
         até resolver. Sem fila, sem protocolo perdido.
       </p>
       <div class="hero-cta">
-        <a class="btn btn-brand" href="#participar" (click)="go($event, 'participar')"><span class="long">Quero testar o Zelo</span><span class="short">Testar o Zelo</span></a>
-        <a class="btn btn-ghost" href="#como-funciona" (click)="go($event, 'como-funciona')"><span class="long">Ver como funciona</span><span class="short">Como funciona</span></a>
+        <a class="btn btn-brand" href="#participar" (click)="go($event, 'participar')">Quero testar o Zelo</a>
+        <a class="btn btn-ghost" href="#como-funciona" (click)="go($event, 'como-funciona')">Ver como funciona</a>
       </div>
       <ul class="hero-stats glass" aria-label="Em números">
         <li><strong>R$ 0</strong><span>para baixar e usar</span></li>
@@ -26,13 +26,22 @@
 
     <div class="hero-visual">
       <div class="horizon" aria-hidden="true"></div>
-      <!-- Notas ligadas por linhas a pontos da tela do app. No celular, só os pontos numerados
-           ficam sobre a tela, e as notas aparecem em lista logo abaixo. -->
+      <!-- Notas ligadas por linhas a pontos da tela do app. Em telas estreitas, os pontos viram
+           botões numerados, e cada nota abre num cartão por cima do celular, uma por vez. -->
       <div class="hero-phone">
         <app-phone only="feed" [eager]="true" />
         @for (k of notes; track k.n) {
           <div class="note" [class.right]="k.side === 'right'" [style.--x]="k.x" [style.--y]="k.y">
-            <span class="note-dot" aria-hidden="true"><b>{{ k.n }}</b></span>
+            <span class="note-dot" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="note-btn"
+              [class.on]="openNote() === k.n"
+              [attr.aria-expanded]="openNote() === k.n"
+              aria-controls="nota-aberta"
+              [attr.aria-label]="'Nota ' + k.n + ': ' + k.title"
+              (click)="toggleNote(k.n, $event)"
+            >{{ k.n }}</button>
             <span class="note-line" aria-hidden="true"></span>
             <div class="note-card glass">
               <strong>{{ k.title }}</strong>
@@ -40,15 +49,37 @@
             </div>
           </div>
         }
-      </div>
-      <ol class="notes-list">
-        @for (k of notes; track k.n) {
-          <li class="glass">
-            <span class="notes-n" aria-hidden="true">{{ k.n }}</span>
-            <div><strong>{{ k.title }}</strong><p>{{ k.text }}</p></div>
-          </li>
+        @if (openedNote(); as k) {
+          <div
+            class="note-pop glass"
+            id="nota-aberta"
+            role="region"
+            [attr.aria-label]="k.title"
+            [class.above]="k.y > 0.55"
+            [style.--y]="k.y"
+            animate.enter="pop-in"
+            animate.leave="pop-out"
+          >
+            <div class="note-pop-head">
+              <span class="note-pop-n" aria-hidden="true">{{ k.n }}</span>
+              <strong>{{ k.title }}</strong>
+            </div>
+            <p>{{ k.text }}</p>
+            @if (k.n < notes.length) {
+              <button type="button" class="note-pop-next" [attr.aria-label]="'Próxima nota: ' + notes[k.n].title" (click)="nextNote()">
+                <app-icon name="arrow" />
+              </button>
+            }
+            <button type="button" class="note-pop-x" aria-label="Fechar nota" (click)="closeNote(true)">
+              <app-icon name="close" />
+            </button>
+          </div>
         }
-      </ol>
+        <!-- Dica de toque: um cursor que aparece uma vez sobre o primeiro número -->
+        <span class="tap-hint" aria-hidden="true" [style.--x]="notes[0].x" [style.--y]="notes[0].y">
+          <svg viewBox="0 0 24 24"><g class="halo"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10V9a2 2 0 0 0-4 0v1M18 11v-1a2 2 0 0 0-4 0M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></g><g class="ink"><path d="M10 9.5V4a2 2 0 0 0-4 0v10M14 10V9a2 2 0 0 0-4 0v1M18 11v-1a2 2 0 0 0-4 0M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></g></svg>
+        </span>
+      </div>
     </div>
   </div>
   <a class="scroll-hint" href="#dor" (click)="go($event, 'dor')" aria-label="Rolar para a próxima seção">

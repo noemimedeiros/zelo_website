@@ -4,7 +4,9 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   inject,
+  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../shared/icon';
@@ -35,6 +37,35 @@ export class Home {
     { n: 3, side: 'right', x: 0.873, y: 0.429, title: 'Até o que não se fotografa', text: 'Falta de água, apagão e animais em situação de rua entram com a ilustração da categoria.' },
     { n: 4, side: 'right', x: 0.9, y: 0.77, title: 'Fotos protegidas', text: 'Rostos e placas de carro são borrados no próprio celular, antes do envio.' },
   ];
+
+  /** Telas estreitas: a nota aberta por cima do celular (uma por vez). */
+  protected readonly openNote = signal<number | null>(null);
+  protected readonly openedNote = computed(() => this.notes.find((k) => k.n === this.openNote()) ?? null);
+  private noteBtn: HTMLElement | null = null;
+
+  protected toggleNote(n: number, e: Event) {
+    this.noteBtn = e.currentTarget as HTMLElement;
+    const opening = this.openNote() !== n;
+    this.openNote.set(opening ? n : null);
+    // quem tocou já entendeu: a dica de toque some de vez
+    window.dispatchEvent(new Event('zelo:nota-tocada'));
+    // o foco vai para o cartão (o X), para quem navega por teclado ou leitor de tela
+    if (opening) setTimeout(() => document.querySelector<HTMLElement>('.note-pop-x')?.focus({ preventScroll: true }));
+  }
+
+  /** A seta do cartão: abre a nota seguinte, como tocar no número dela. */
+  protected nextNote() {
+    const n = this.openNote();
+    if (n === null) return;
+    document.querySelectorAll<HTMLElement>('.note-btn')[n]?.click();
+  }
+
+  /** Fecha a nota; pelo X (ou Esc), o foco volta ao número que a abriu. */
+  protected closeNote(returnFocus = false) {
+    if (this.openNote() === null) return;
+    this.openNote.set(null);
+    if (returnFocus) this.noteBtn?.focus({ preventScroll: true });
+  }
 
   /** Paradas do trilho lateral de seções. */
   protected readonly sideStops: SideStop[] = [
@@ -146,7 +177,15 @@ export class Home {
         if (el) scrollToSection(el);
       };
       window.addEventListener('zelo:ir-para', onGo);
+      // A nota aberta fecha sozinha quando a próxima seção entra em foco, e com Esc.
+      const next = host.querySelector('#dor');
+      const io = new IntersectionObserver(([e]) => e.isIntersecting && this.closeNote(), { rootMargin: '0px 0px -45% 0px' });
+      if (next) io.observe(next);
+      const onKey = (e: KeyboardEvent) => e.key === 'Escape' && this.closeNote(true);
+      window.addEventListener('keydown', onKey);
       destroyRef.onDestroy(() => {
+        io.disconnect();
+        window.removeEventListener('keydown', onKey);
         window.removeEventListener('zelo:ir-para', onGo);
         revert();
       });

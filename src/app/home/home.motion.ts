@@ -62,6 +62,27 @@ export function scrollToSection(el: HTMLElement) {
   });
 }
 
+/**
+ * Entrada com ponto de chegada explícito: como tl.from, mas com o fim fixado no estado
+ * natural (posição 0, escala 1, opacidade 1). Com .from, se a página se recalcula no meio da
+ * entrada, o fim ficava preso no meio do caminho (botões 20 px abaixo, cartão encolhido).
+ */
+const NEUTRAL: Record<string, number> = { x: 0, y: 0, yPercent: 0, opacity: 1, scale: 1, scaleX: 1, scaleY: 1, rotate: 0 };
+const TIMING = ['duration', 'ease', 'stagger', 'transformOrigin'];
+function enter(tl: gsap.core.Timeline, sel: gsap.TweenTarget, vars: gsap.TweenVars, pos?: gsap.Position) {
+  const from: gsap.TweenVars = {};
+  const to: gsap.TweenVars = {};
+  for (const [k, v] of Object.entries(vars)) {
+    if (TIMING.includes(k)) to[k] = v;
+    else {
+      from[k] = v;
+      to[k] = NEUTRAL[k] ?? v;
+    }
+  }
+  if ('transformOrigin' in vars) from['transformOrigin'] = vars['transformOrigin'];
+  return tl.fromTo(sel, from, to, pos);
+}
+
 /** Topo do elemento na página, sem contar transformações (as animações de entrada deslocam). */
 function docTop(el: HTMLElement): number {
   let y = 0;
@@ -156,7 +177,8 @@ export function setupHomeMotion(host: HTMLElement): () => void {
   // 1. Abertura: entra na carga e se desfaz ao rolar.
   function hero() {
     const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    intro
+    const api = { from: (sel: string, vars: gsap.TweenVars, pos?: gsap.Position) => (enter(intro, sel, vars, pos), api) };
+    api
       .from('.hero-badge', { scale: 0.6, opacity: 0, duration: 0.6, ease: 'back.out(2)' })
       .from('.beam', { opacity: 0, scaleY: 0.4, transformOrigin: '50% 0%', duration: 1.1 }, 0)
       .from('.hero .chip', { y: 16, opacity: 0, duration: 0.5 }, '-=0.3')
@@ -173,15 +195,36 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     // volta e elas somem de novo.
     const notes = gsap
       .timeline({ paused: true, defaults: { ease: 'power3.out' } })
-      .fromTo('.note-dot', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.12, duration: 0.4, ease: 'back.out(3)' }, 0)
+      .fromTo('.note-dot, .note-btn', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.12, duration: 0.4, ease: 'back.out(3)' }, 0)
       .fromTo('.note-line', { scaleX: 0 }, { scaleX: 1, stagger: 0.12, duration: 0.45, ease: 'power2.out' }, 0.15)
       .fromTo(
         '.note-card',
         { opacity: 0, x: (_i: number, el: Element) => (el.closest('.right') ? -12 : 12) },
         { opacity: 1, x: 0, stagger: 0.12, duration: 0.45 },
         0.35,
-      )
-      .fromTo('.notes-list li', { y: 16, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.45 }, 0.1);
+      );
+
+    // Telas estreitas: na primeira vez que os números aparecem, um cursor pequeno pousa no
+    // número 1 (de maior e desfocado para o tamanho certo e nítido), balança para cima e
+    // para baixo, e some de vez depois de 1,2 s. Tocar num número antes disso o tira na hora.
+    const hint = q('.tap-hint');
+    let hinted = false;
+    const hintTl = gsap
+      .timeline({ paused: true })
+      .fromTo(hint, { autoAlpha: 0, scale: 1.9, filter: 'blur(6px)' }, { autoAlpha: 1, scale: 1, filter: 'blur(0px)', duration: 0.45, ease: 'power3.out' })
+      .to(hint, { y: -7, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: 3 })
+      .to(hint, { autoAlpha: 0, scale: 0.8, duration: 0.3, ease: 'power1.in' });
+    const dropHint = () => {
+      hinted = true;
+      hintTl.kill();
+      gsap.set(hint, { autoAlpha: 0 });
+    };
+    window.addEventListener('zelo:nota-tocada', dropHint, { once: true });
+    notes.eventCallback('onComplete', () => {
+      if (hinted || !matchMedia('(max-width: 1023px)').matches) return;
+      hinted = true;
+      hintTl.play();
+    });
     ScrollTrigger.create({
       // um pouco antes da parada do celular, para a entrada já ter começado ao parar
       start: () => Math.max(1, sectionPoint(q('.hero-visual')) - innerHeight * 0.2),
@@ -212,7 +255,8 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       scrollTrigger: { trigger: '.hero-visual', start: 'center 40%', end: 'bottom top', scrub: lag },
     });
     out
-      .fromTo('.hero-phone', { yPercent: 0, scale: 1 }, { yPercent: -18, scale: 0.92, ease: 'none', immediateRender: false }, 0)
+      // no celular, ele fica parado (nem sobe nem encolhe): subindo, colava nos botões
+      .fromTo('.hero-phone', { yPercent: 0, scale: 1 }, matchMedia('(min-width: 900px)').matches ? { yPercent: -18, scale: 0.92, ease: 'none', immediateRender: false } : { yPercent: 0, scale: 1, ease: 'none', immediateRender: false }, 0)
       // fromTo: o ponto de partida é sempre "visível". Com .to, a saída guardava a
       // opacidade do momento em que começava (zero, se a entrada ainda não tinha acabado
       // ou a página abriu rolada), e as notas sumiam de vez ao voltar ao topo.
@@ -254,7 +298,7 @@ export function setupHomeMotion(host: HTMLElement): () => void {
   // 3. O trecho fica fixo; o celular troca de tela ao lado do passo.
   function howItWorks() {
     const steps = qa('.step');
-    const dots = qa('.step-dot');
+    const dots = qa('.how .step-dot');
     const phone = q('.how-phone');
     const s = (name: string) => q(`.how-phone .screen-${name}`);
 
@@ -618,6 +662,23 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     const staged = cards.map((c) => ({ c, s: scenes[c.dataset['perk'] ?? ''] })).filter((x) => x.s);
 
     // escondidos até a vez deles (a linha do tempo pausada não pinta nada antes de tocar)
+    // Celular (cartões um abaixo do outro): cada cartão entra sozinho quando surge na tela,
+    // vindo de um lado, o seguinte do lado oposto (esquerda, direita, esquerda...), e a sua
+    // cena começa na hora, base e conclusão em seguida.
+    if (matchMedia('(max-width: 639px)').matches) {
+      staged.forEach(({ c, s }, i) => {
+        const side = i % 2 ? 1 : -1;
+        const one = gsap
+          .timeline({ paused: true })
+          .add(s.init(c), 0)
+          .fromTo(c, { opacity: 0, x: 70 * side }, { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out' }, 0)
+          .add(s.base(c), 0.3)
+          .add(s.done(c), '+=0.3');
+        gsap.set(c, { opacity: 0, x: 70 * side });
+        ScrollTrigger.create({ trigger: c, start: 'top 85%', once: true, onEnter: () => one.play() });
+      });
+      return;
+    }
     gsap.set(cards, { opacity: 0, y: 40 });
     const tl = gsap.timeline({ paused: true });
     staged.forEach(({ c, s }) => tl.add(s.init(c), 0));
@@ -650,7 +711,9 @@ export function setupHomeMotion(host: HTMLElement): () => void {
         invalidateOnRefresh: true,
       },
     });
-    tl.from('.free-in', { scale: 0.94, y: 40, opacity: 0, duration: 0.25 })
+    const api = { from: (sel: string, vars: gsap.TweenVars, pos?: gsap.Position) => (enter(tl, sel, vars, pos), api) };
+    api
+      .from('.free-in', { scale: 0.94, y: 40, opacity: 0, duration: 0.25 })
       // o zero entra girando
       .from('.free .zero', { scale: 0.4, rotate: -25, opacity: 0, duration: 0.3 }, 0.1)
       .from('.free .cur', { x: -30, opacity: 0, duration: 0.2 }, 0.15)
@@ -658,7 +721,8 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       .from('.free .w', { yPercent: 70, opacity: 0, stagger: 0.05, duration: 0.2 }, 0.2)
       .from('.free .lead', { y: 16, opacity: 0, duration: 0.2 }, 0.4)
       .from('.free-list li', { scale: 0.6, opacity: 0, stagger: 0.05, duration: 0.15, ease: 'back.out(3)' }, 0.5)
-      .from('.free-cta', { y: 16, scale: 0.9, opacity: 0, duration: 0.2, ease: 'back.out(2)' }, 0.75)
+      .from('.free-cta', { y: 16, scale: 0.9, opacity: 0, duration: 0.2, ease: 'back.out(2)' }, 0.75);
+    tl
       // um brilho atravessa o vidro no fim, como luz batendo no painel
       .fromTo('.free .shine', { xPercent: -120, opacity: 1 }, { xPercent: 420, opacity: 1, duration: 0.45, ease: 'power1.inOut' }, 0.6)
       .set('.free .shine', { opacity: 0 });
