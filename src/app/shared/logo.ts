@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** Logo "Sinal de atenção" + a palavra zelo (zelo_app/docs/logo). */
 @Component({
   selector: 'app-logo',
+  host: { '[class.round]': 'round()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg class="icon" viewBox="0 0 100 100" aria-hidden="true">
@@ -28,9 +29,14 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styles: `
     :host { display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
     .icon { width: var(--logo-size, 36px); height: var(--logo-size, 36px); }
+    /* redondo (cabeçalho): o ícone preenche o círculo e os cantos ficam de fora, como uma
+       imagem em cover; os desenhos do sinal cabem inteiros no círculo */
+    :host(.round) .icon { border-radius: 50%; }
     .word { height: calc(var(--logo-size, 36px) * 0.62); width: auto; }
   `,
 })
 export class Logo {
   readonly word = input(true);
+  /** Ícone em círculo, concêntrico com a pílula do cabeçalho. */
+  readonly round = input(false, { transform: booleanAttribute });
 }
