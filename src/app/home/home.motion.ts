@@ -9,6 +9,16 @@ const HEADER = 84;
 /** Onde o cabeçalho termina para o olho: a base das pílulas (10 px de margem + 56 de altura). */
 const HEADER_SEEN = 66;
 /**
+ * Seções mais altas que a tela (dúvidas, formulário): folga entre o cabeçalho e o começo do
+ * conteúdo quando a página para no início delas, e entre o fim do conteúdo e o pé da tela
+ * quando para no fim. Sem isso, o fio de luz do título encostava no menu e a última dúvida
+ * encostava na borda de baixo.
+ */
+const TALL_TOP = 64;
+const TALL_BOTTOM = 72;
+/** O conteúdo cabe na tela com as folgas acima (senão, a seção vira trecho de rolagem livre). */
+const isTall = (height: number) => height > innerHeight - HEADER - TALL_TOP - TALL_BOTTOM;
+/**
  * Centro óptico: o olho acha "no meio" um ponto um pouco acima do centro geométrico, e um
  * bloco centrado em pixels parece caído. Por isso a sobra de espaço fica 44% em cima e
  * 56% embaixo, medida da base do cabeçalho até o pé da tela.
@@ -87,8 +97,7 @@ function sectionPoint(section: HTMLElement): number {
   }
   const { top, height } = contentBox(section);
   const room = innerHeight - HEADER_SEEN;
-  const fits = height <= room - 32;
-  const pos = fits ? top - HEADER_SEEN - (room - height) * OPTICAL : top - HEADER - 16;
+  const pos = !isTall(height) ? top - HEADER_SEEN - (room - height) * OPTICAL : top - HEADER - TALL_TOP;
   return Math.max(0, Math.min(pos, ScrollTrigger.maxScroll(window)));
 }
 
@@ -210,25 +219,35 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       .fromTo('.note', { opacity: 1 }, { opacity: 0, ease: 'none', duration: 0.5, immediateRender: false }, 0);
   }
 
-  // 2. Cada queixa é riscada e vira o que o Zelo faz.
+  // 2. Cada queixa é riscada e vira o que o Zelo faz. Uma sequência só, no tempo (não presa
+  // à rolagem): as queixas entram da esquerda, ainda sem risco; depois, card a card, o risco
+  // corre da esquerda para a direita, a resposta desce de cima e o check aparece.
   function pains() {
-    qa('.pain-card').forEach((card) => {
-      const tl = gsap.timeline({
-        // Termina na parada da seção (ou antes, sem roda por seção): parado ali, todo card
-        // já está riscado e com a resposta à mostra, em qualquer altura de tela.
-        scrollTrigger: {
-          trigger: card,
-          start: 'top 98%',
-          end: () => Math.min(sectionPoint(q('.pain')) - 8, docTop(card) - innerHeight * 0.6),
-          scrub: lag,
-          invalidateOnRefresh: true,
-        },
-      });
-      tl.from(card, { y: 40, opacity: 0, duration: 0.35, ease: 'power2.out' })
-        .from(card.querySelector('.quote'), { scale: 1.12, transformOrigin: 'left center', duration: 0.3 }, 0)
-        .from(card.querySelector('.strike'), { scaleX: 0, duration: 0.3, ease: 'none' }, 0.35)
-        .from(card.querySelector('.after'), { y: 18, opacity: 0, duration: 0.3, ease: 'power2.out' }, 0.6)
-        .from(card.querySelector('.after .ok'), { scale: 0, rotate: -90, duration: 0.25, ease: 'back.out(3)' }, 0.7);
+    const cards = qa('.pain-card');
+    const tl = gsap
+      .timeline({ paused: true, defaults: { ease: 'power3.out' } })
+      .fromTo(cards, { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.45 }, 0)
+      .fromTo(qa('.pain-card .before'), { opacity: 0, x: -28 }, { opacity: 1, x: 0, stagger: 0.12, duration: 0.5 }, 0.15);
+    cards.forEach((card, i) => {
+      // o primeiro risco começa quando a última queixa termina de entrar; os seguintes,
+      // um pouco antes do check do card anterior acabar
+      const at = i === 0 ? 0.15 + 0.12 * (cards.length - 1) + 0.5 : '-=0.15';
+      // fromTo (e não .to): voltando a linha do tempo, cada parte volta ao ponto de partida
+      tl.fromTo(card.querySelector('.strike'), { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: 'power1.inOut' }, at)
+        .fromTo(card.querySelector('.answer'), { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4 })
+        .fromTo(card.querySelector('.ok'), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(3)' }, '-=0.1');
+    });
+    // a linha do tempo pausada não pinta o estado inicial sozinha: uma ida e volta deixa
+    // tudo escondido desde o carregamento
+    tl.progress(1).progress(0);
+    ScrollTrigger.create({
+      // um pouco antes da parada da seção, para a entrada já ter começado ao parar
+      start: () => Math.max(1, sectionPoint(q('.pain')) - innerHeight * 0.25),
+      end: 'max',
+      invalidateOnRefresh: true,
+      onEnter: () => tl.timeScale(1).play(),
+      // voltando para a abertura, desfaz rápido, para tocar de novo na próxima descida
+      onLeaveBack: () => tl.timeScale(2.5).reverse(),
     });
   }
 
@@ -245,10 +264,24 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     // Capturas reais em cada passo: registrar com foto e sem foto; um problema já apoiado;
     // a votação da solução. Uma tela por parada, nunca duas seguidas no mesmo passo.
     const shots = ['report', 'reportNoPhoto', 'supported', 'vote'].map(s);
-    gsap.set(steps.slice(1), { autoAlpha: 0, y: 30 });
+    gsap.set(steps.slice(1), { autoAlpha: 0, xPercent: 40 });
     gsap.set(shots.slice(1), { autoAlpha: 0 });
     gsap.set(shots[0], { autoAlpha: 1 });
     const tag = q('.mode-tag');
+
+    // Entrada: o título e o cartão do passo chegam juntos da esquerda, suaves. Toca uma vez
+    // ao chegar no trecho; voltando para cima, desfaz, para tocar de novo na próxima descida.
+    const intro = gsap
+      .timeline({ paused: true })
+      .fromTo(['.how-head', '.steps'], { autoAlpha: 0, x: -48 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'power3.out' });
+    intro.progress(1).progress(0);
+    ScrollTrigger.create({
+      trigger: how,
+      start: 'top 65%',
+      invalidateOnRefresh: true,
+      onEnter: () => intro.timeScale(1).play(),
+      onLeaveBack: () => intro.timeScale(2).reverse(),
+    });
 
     const tl = gsap.timeline({
       defaults: { ease: 'power2.inOut' },
@@ -270,6 +303,29 @@ export function setupHomeMotion(host: HTMLElement): () => void {
         .to(from, { autoAlpha: 0, duration: 0.3 }, at)
         .fromTo(to, { autoAlpha: 0, yPercent: 6 }, { autoAlpha: 1, yPercent: 0, duration: 0.35 }, at);
 
+    /**
+     * Troca de passo: o cartão novo chega da direita, já nítido e inteiro (sem esmaecer, que
+     * deixava o texto turvo), e desliza por cima do atual. O de trás recua, desfoca e some
+     * devagar por baixo dele (como cartas colocadas uma sobre a outra).
+     */
+    // A parada da roda fica exatamente no rótulo do passo (ainda mostrando o passo anterior):
+    // a troca começa um pouco depois dele, senão o cartão novo já aparecia parado ali, pela metade.
+    const SLIDE = 0.8;
+    const arrivals: { el: HTMLElement; label: string }[] = [];
+    const nextStep = (from: Element, to: HTMLElement, label: string) => {
+      arrivals.push({ el: to, label });
+      const at = label + '+=0.08';
+      return tl
+        .set(to, { autoAlpha: 1 }, at)
+        .fromTo(to, { xPercent: 40 }, { xPercent: 0, duration: SLIDE, ease: 'power2.out' }, at)
+        .fromTo(
+          from,
+          { filter: 'blur(0px)' },
+          { autoAlpha: 0, filter: 'blur(8px)', scale: 0.94, xPercent: -4, duration: 1, ease: 'power1.inOut' },
+          at,
+        );
+    };
+
     // Passo 1: com foto, depois sem foto. A troca é de lado, como trocar de aba no app, e o
     // seletor do cartão e a etiqueta do celular mudam junto.
     gsap.set(tag, { autoAlpha: 1 });
@@ -284,21 +340,34 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     tl.addLabel('two');
     tl.to(tag, { autoAlpha: 0, duration: 0.2 }, 'two');
     swap(shots[1], shots[2], 'two+=0.1');
-    tl.to(steps[0], { autoAlpha: 0, y: -30, duration: 0.35 }, 'two').to(steps[1], { autoAlpha: 1, y: 0, duration: 0.35 }, 'two+=0.2');
+    nextStep(steps[0], steps[1], 'two');
     // O celular fica na mesma coluna; só inclina de leve a cada passo.
     tl.to(phone, { rotate: -3, duration: 0.4 }, 'two');
-    tl.to({}, { duration: 0.6 });
+    tl.to({}, { duration: 0.25 });
 
     // Passo 3: a votação da solução.
     tl.addLabel('three');
     swap(shots[2], shots[3], 'three+=0.1');
-    tl.to(steps[1], { autoAlpha: 0, y: -30, duration: 0.35 }, 'three').to(steps[2], { autoAlpha: 1, y: 0, duration: 0.35 }, 'three+=0.2');
+    nextStep(steps[1], steps[2], 'three');
     tl.to(phone, { rotate: 2, duration: 0.4 }, 'three');
-    tl.to({}, { duration: 0.7 });
+    tl.to({}, { duration: 0.35 });
 
     // Com foto / sem foto: o seletor muda na metade da troca (classe no trecho; o CSS anima).
     const modeAt = tl.labels['mode'] + 0.22;
-    tl.eventCallback('onUpdate', () => how.classList.toggle('no-photo', tl.time() >= modeAt));
+    // Voltando um passo, o cartão que chegou por último sai deslizando para a direita e se
+    // apaga aos poucos no caminho (indo para a frente ele segue nítido desde o início).
+    const backFade = () => {
+      const back = (tl.scrollTrigger?.direction ?? 1) < 0;
+      for (const { el, label } of arrivals) {
+        const p = (tl.time() - (tl.labels[label] + 0.08)) / SLIDE;
+        if (p <= 0 || p >= 1) continue; // fora da troca, quem manda é a linha do tempo
+        el.style.opacity = back ? String(Math.min(1, p * 1.3) ** 1.5) : '1';
+      }
+    };
+    tl.eventCallback('onUpdate', () => {
+      how.classList.toggle('no-photo', tl.time() >= modeAt);
+      backFade();
+    });
 
     // Ponto do passo atual: pelo rótulo mais próximo, não por terços exatos.
     const marks = [0, tl.labels['two'] + 0.3, tl.labels['three'] + 0.3].map((t) => t / tl.duration());
@@ -324,10 +393,11 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     const zones = () =>
       ['.simple', '.details', '.join-sec']
         .map((sel) => q(sel))
-        .filter((el) => contentBox(el).height > innerHeight - HEADER - 24)
+        .filter((el) => isTall(contentBox(el).height))
         .map((el) => {
           const a = sectionPoint(el);
-          return [a, Math.min(a + contentBox(el).height - innerHeight + HEADER + 32, ScrollTrigger.maxScroll(window))] as const;
+          const { top, height } = contentBox(el);
+          return [a, Math.min(Math.max(a, top + height - innerHeight + TALL_BOTTOM), ScrollTrigger.maxScroll(window))] as const;
         });
     const points = () => {
       const max = ScrollTrigger.maxScroll(window);
@@ -343,6 +413,10 @@ export function setupHomeMotion(host: HTMLElement): () => void {
         st.end,
         sectionPoint(q('.simple')), // centralizada quando cabe na tela; senão vira trecho livre
         sectionPoint(q('.free')),
+        // dúvidas e participar: paradas próprias também quando cabem na tela (em telas altas
+        // não viram trecho livre, e sem isto a roda pulava do rodapé direto para as dúvidas)
+        sectionPoint(q('.details')),
+        sectionPoint(q('.join-sec')),
         ...zones().flat(),
         max,
       ];
@@ -362,10 +436,15 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     const slide = (target: number, dir: number) => {
       moving = true;
       lastDir = dir;
+      // Entre os passos do Como funciona, o deslize é mais lento e uniforme: a troca de cartão
+      // e de tela acontece durante ele, e precisa de tempo para ser vista.
+      const st = howTl.scrollTrigger!;
+      const inHow = (y: number) => y >= st.start - 2 && y <= st.end + 2;
+      const step = inHow(scrollY) && inHow(target);
       gsap.to(window, {
         scrollTo: { y: target, autoKill: false },
-        duration: Math.min(1.1, Math.max(0.6, Math.abs(target - scrollY) / 1400)),
-        ease: 'power2.inOut',
+        duration: step ? 1.4 : Math.min(1.1, Math.max(0.6, Math.abs(target - scrollY) / 1400)),
+        ease: step ? 'power1.inOut' : 'power2.inOut',
         overwrite: true,
         onComplete: done,
         onInterrupt: done,
@@ -414,7 +493,18 @@ export function setupHomeMotion(host: HTMLElement): () => void {
       const dir = Math.sign(e.deltaY);
       // Dentro de uma seção alta: rola normal até a borda.
       const zone = zones().find(([a, b]) => y >= a - 2 && y <= b + 2);
-      if (zone && ((dir > 0 && y < zone[1] - 2) || (dir < 0 && y > zone[0] + 2))) return;
+      if (zone && ((dir > 0 && y < zone[1] - 2) || (dir < 0 && y > zone[0] + 2))) {
+        // Se o passo da roda atravessaria a borda da seção, para na borda: a rolagem livre
+        // passava dela, a página ficava entre duas paradas e o próximo giro pulava a seção
+        // inteira (do rodapé direto para as Dúvidas).
+        const px = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+        const edge = dir > 0 ? zone[1] : zone[0];
+        if ((dir > 0 && y + px > edge) || (dir < 0 && y + px < edge)) {
+          e.preventDefault();
+          slide(edge, dir);
+        }
+        return;
+      }
 
       const pts = points();
       const target = dir > 0 ? pts.find((p) => p > y + 24) : [...pts].reverse().find((p) => p < y - 24);
@@ -430,73 +520,120 @@ export function setupHomeMotion(host: HTMLElement): () => void {
     };
   }
 
-  // 4. Cartões entram em sequência; as ilustrações andam de lado ao rolar.
+  // 4. Os cartões entram e encenam o que prometem, em duas rodadas: primeiro a parte "base"
+  // de todos ao mesmo tempo (a conta, os toques, a leitura, os campos) e, depois, a conclusão
+  // de cada um, card a card (o total zero, "Enviado", "Publicado", o nome oculto).
+  // Sem animação, o CSS já mostra o estado final.
   function simple() {
     const cards = qa('.perk');
-    gsap.from(cards, {
-      y: 40,
-      opacity: 0,
-      stagger: 0.1,
-      duration: 0.6,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: '.perks', start: 'top 85%' },
-    });
-
-    // Cada cartão encena o que promete. Sem animação, o CSS já mostra o estado final.
-    const scenes: Record<string, (c: HTMLElement) => gsap.core.Timeline> = {
-      // A conta: cada item sai de graça, e o total fecha em zero.
-      free: (c) =>
-        gsap
-          .timeline({ paused: true })
-          .fromTo(c.querySelectorAll('.bill li'), { x: -14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, stagger: 0.14, duration: 0.35, ease: 'power2.out' })
-          .fromTo(c.querySelector('.bill-total'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.3 }, '+=0.05')
-          .fromTo(c.querySelector('.bill-total b'), { scale: 0.5 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }, '<'),
-      // Três toques: cada etapa acende em sequência, e o envio confirma.
-      taps: (c) => {
-        const list = c.querySelector('.taps')!;
-        const items = [...c.querySelectorAll<HTMLElement>('.taps li')];
-        const tl = gsap.timeline({ paused: true, onStart: () => list.classList.add('idle') });
-        tl.call(() => items.forEach((li) => li.classList.remove('on')));
-        tl.set(c.querySelector('.sent'), { autoAlpha: 0, y: 8 });
-        items.forEach((li) => {
-          tl.call(() => li.classList.add('on'), [], '+=0.35').fromTo(li, { scale: 1 }, { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '<');
-        });
-        tl.to(c.querySelector('.sent'), { autoAlpha: 1, y: 0, duration: 0.35, ease: 'back.out(2)' }, '+=0.2');
-        tl.call(() => list.classList.remove('idle'));
-        return tl;
-      },
-      // A moderação: uma leitura passa pelo registro, e ele vira "Publicado".
-      review: (c) =>
-        gsap
-          .timeline({ paused: true })
-          .set(c.querySelector('.st-ok'), { autoAlpha: 0, y: 6 })
-          .set(c.querySelector('.st-wait'), { autoAlpha: 1, y: 0 })
-          .fromTo(c.querySelector('.scan'), { xPercent: -120, autoAlpha: 1 }, { xPercent: 420, duration: 1.1, ease: 'power1.inOut' }, 0.2)
-          .set(c.querySelector('.scan'), { autoAlpha: 0 })
-          .to(c.querySelector('.st-wait'), { autoAlpha: 0, y: -6, duration: 0.25 })
-          .to(c.querySelector('.st-ok'), { autoAlpha: 1, y: 0, duration: 0.35, ease: 'back.out(2)' }, '<0.1'),
-      // O que o público vê: foto, local e descrição; o nome some.
-      private: (c) =>
-        gsap
-          .timeline({ paused: true })
-          .set(c.querySelector('.val'), { filter: 'blur(0px)', opacity: 1 })
-          .set(c.querySelector('.bar'), { scaleX: 0 })
-          .fromTo(c.querySelectorAll('.fields li:not(.name) app-icon'), { scale: 0 }, { scale: 1, stagger: 0.15, duration: 0.3, ease: 'back.out(3)' }, 0.2)
-          .to(c.querySelector('.val'), { filter: 'blur(6px)', opacity: 0.45, duration: 0.6 }, '+=0.3')
-          .to(c.querySelector('.bar'), { scaleX: 1, duration: 0.45, ease: 'power2.inOut' }, '<0.15'),
+    type Scene = {
+      /** Ponto de partida: tudo o que a base e a conclusão vão revelar fica escondido. */
+      init: (c: HTMLElement) => gsap.core.Timeline;
+      base: (c: HTMLElement) => gsap.core.Timeline;
+      done: (c: HTMLElement) => gsap.core.Timeline;
     };
+    const scenes: Record<string, Scene> = {
+      // A conta: cada item sai de graça, e o total fecha em zero.
+      free: {
+        init: (c) =>
+          gsap
+            .timeline()
+            .set(c.querySelectorAll('.bill li'), { x: -14, autoAlpha: 0 })
+            .set(c.querySelector('.bill-total'), { autoAlpha: 0, y: 8 }),
+        base: (c) =>
+          gsap.timeline().to(c.querySelectorAll('.bill li'), { x: 0, autoAlpha: 1, stagger: 0.14, duration: 0.35, ease: 'power2.out' }),
+        done: (c) =>
+          gsap
+            .timeline()
+            .to(c.querySelector('.bill-total'), { autoAlpha: 1, y: 0, duration: 0.3 })
+            .fromTo(c.querySelector('.bill-total b'), { scale: 0.5 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }, '<'),
+      },
+      // Três toques: cada etapa acende em sequência, e o envio confirma.
+      taps: {
+        init: (c) => {
+          const items = c.querySelectorAll('.taps li');
+          return gsap
+            .timeline()
+            .call(() => {
+              c.querySelector('.taps')!.classList.add('idle');
+              items.forEach((li) => li.classList.remove('on'));
+            })
+            .set(c.querySelector('.sent'), { autoAlpha: 0, y: 8 });
+        },
+        base: (c) => {
+          const tl = gsap.timeline();
+          c.querySelectorAll('.taps li').forEach((li, i) => {
+            tl.call(() => li.classList.add('on'), [], i ? '+=0.3' : 0).fromTo(
+              li,
+              { scale: 1 },
+              { scale: 1.06, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.inOut' },
+              '<',
+            );
+          });
+          return tl;
+        },
+        done: (c) =>
+          gsap
+            .timeline()
+            .to(c.querySelector('.sent'), { autoAlpha: 1, y: 0, duration: 0.35, ease: 'back.out(2)' })
+            .call(() => c.querySelector('.taps')!.classList.remove('idle')),
+      },
+      // A moderação: o registro entra "Em análise" e uma leitura passa por ele; depois, "Publicado".
+      review: {
+        init: (c) =>
+          gsap
+            .timeline()
+            .set(c.querySelector('.st-ok'), { autoAlpha: 0, y: 6 })
+            .set(c.querySelector('.st-wait'), { autoAlpha: 0, y: 6 })
+            .set(c.querySelector('.scan'), { autoAlpha: 0 }),
+        base: (c) =>
+          gsap
+            .timeline()
+            .to(c.querySelector('.st-wait'), { autoAlpha: 1, y: 0, duration: 0.3 })
+            .fromTo(c.querySelector('.scan'), { xPercent: -120, autoAlpha: 1 }, { xPercent: 420, duration: 0.9, ease: 'power1.inOut' }, '<')
+            .set(c.querySelector('.scan'), { autoAlpha: 0 }),
+        done: (c) =>
+          gsap
+            .timeline()
+            .to(c.querySelector('.st-wait'), { autoAlpha: 0, y: -6, duration: 0.25 })
+            .to(c.querySelector('.st-ok'), { autoAlpha: 1, y: 0, duration: 0.35, ease: 'back.out(2)' }, '<0.1'),
+      },
+      // O que o público vê: foto, local e descrição; depois o nome some.
+      private: {
+        init: (c) =>
+          gsap
+            .timeline()
+            .set(c.querySelectorAll('.fields li:not(.name) app-icon'), { scale: 0 })
+            .set(c.querySelector('.val'), { filter: 'blur(0px)', opacity: 1 })
+            .set(c.querySelector('.bar'), { scaleX: 0 }),
+        base: (c) =>
+          gsap.timeline().to(c.querySelectorAll('.fields li:not(.name) app-icon'), { scale: 1, stagger: 0.15, duration: 0.3, ease: 'back.out(3)' }),
+        done: (c) =>
+          gsap
+            .timeline()
+            .to(c.querySelector('.val'), { filter: 'blur(6px)', opacity: 0.45, duration: 0.5 })
+            .to(c.querySelector('.bar'), { scaleX: 1, duration: 0.4, ease: 'power2.inOut' }, '<0.1'),
+      },
+    };
+    const staged = cards.map((c) => ({ c, s: scenes[c.dataset['perk'] ?? ''] })).filter((x) => x.s);
 
-    cards.forEach((card, i) => {
-      const make = scenes[card.dataset['perk'] ?? ''];
-      if (!make) return;
-      const tl = make(card);
-      ScrollTrigger.create({
-        trigger: card,
-        start: 'top 85%',
-        onEnter: () => gsap.delayedCall(0.3 + i * 0.15, () => tl.restart()),
+    // escondidos até a vez deles (a linha do tempo pausada não pinta nada antes de tocar)
+    gsap.set(cards, { opacity: 0, y: 40 });
+    const tl = gsap.timeline({ paused: true });
+    staged.forEach(({ c, s }) => tl.add(s.init(c), 0));
+    tl.to(cards, { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: 'power2.out' }, 0);
+    // as bases tocam juntas; as conclusões vêm depois, uma por vez
+    staged.forEach(({ c, s }) => tl.add(s.base(c), 0.5));
+    staged.forEach(({ c, s }, i) => tl.add(s.done(c), i ? '+=0.1' : '+=0.35'));
+    ScrollTrigger.create({ trigger: '.perks', start: 'top 85%', once: true, onEnter: () => tl.play() });
+
+    // Passar o mouse repete a cena daquele cartão inteira (só depois da sequência toda).
+    staged.forEach(({ c, s }) => {
+      let again: gsap.core.Timeline | null = null;
+      c.addEventListener('mouseenter', () => {
+        if (tl.progress() < 1 || again?.isActive()) return;
+        again = gsap.timeline().add(s.init(c)).add(s.base(c)).add(s.done(c), '+=0.25');
       });
-      // Passar o mouse repete a cena (só se ela já terminou).
-      card.addEventListener('mouseenter', () => !tl.isActive() && tl.restart());
     });
   }
 
@@ -529,7 +666,7 @@ export function setupHomeMotion(host: HTMLElement): () => void {
 
   // Títulos e blocos restantes sobem de leve ao entrar.
   function reveal() {
-    qa('.pain .section-title, .simple .section-title, .details .section-title, .faq details, .emergency, .join-text, app-join-form').forEach(
+    qa('.pain .section-title, .simple .section-title, .details .section-title, .faq details, .join-text, app-join-form').forEach(
       (el) =>
         gsap.from(el, {
           y: 30,
